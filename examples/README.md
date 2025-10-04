@@ -82,6 +82,28 @@ node examples/advanced-features.js
 - Token usage tracking and cost calculation
 - Context variable management
 
+### 4. Subagents with Parallel Tool Calls (`subagents-parallel.js`)
+
+Demonstrates complex multi-agent orchestration with parallel tool execution:
+
+- **Movie Booking System**: Search movies, book tickets
+- **Event Management**: Send invitations, schedule meetings
+- **Multi-Agent Coordination**: Automatic agent transfers
+- **Parallel Tool Calls**: Multiple tools executing simultaneously
+- **Session Management**: Persistent user preferences
+
+```bash
+node examples/subagents-parallel.js
+```
+
+**Features Shown:**
+- 4 specialized agents (Movie, Invitation, Scheduling, Time)
+- 6 custom tools with proper JSDoc annotations
+- Automatic agent transfers without manual setup
+- Parallel tool execution for complex workflows
+- Session persistence across conversations
+- Real-world event planning scenarios
+
 ## Key Concepts Demonstrated
 
 ### Custom Tools
@@ -141,6 +163,9 @@ node examples/multi-agent-system.js
 
 # Advanced features (sessions, confirmations, callbacks)
 node examples/advanced-features.js
+
+# Complex subagents with parallel tool calls
+node examples/subagents-parallel.js
 ```
 
 ## Expected Output

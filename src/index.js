@@ -371,7 +371,8 @@ class AgentController {
         partialResponse.messages.push({
           role: "tool",
           tool_call_id: toolCall.id,
-          content: "Tool call incomplete, please try again with complete arguments.",
+          content:
+            "Tool call incomplete, please try again with complete arguments.",
         });
         continue;
       }
@@ -527,7 +528,7 @@ class AgentController {
       );
 
       yield { delim: "start" };
-      
+
       // Check if completion is a stream or a regular response
       if (completion[Symbol.asyncIterator]) {
         // It's a stream
@@ -554,7 +555,7 @@ class AgentController {
         delete delta.sender;
         mergeChunk(message, delta);
       }
-      
+
       yield { delim: "end" };
 
       message.tool_calls = Object.values(message.tool_calls);
