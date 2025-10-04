@@ -1,4 +1,11 @@
-const { Agent, Result, Response, Session, MemoryStorage, ToolConfirmation } = require("./types");
+const {
+  Agent,
+  Result,
+  Response,
+  Session,
+  MemoryStorage,
+  ToolConfirmation,
+} = require("./types");
 const { debugPrint, mergeChunk, functionToJson } = require("./utils");
 const CTX_VARS_NAME = "context_variables";
 
@@ -28,7 +35,11 @@ class AgentController {
     this.client = client;
     this.confirmationHandler = options.confirmationHandler || null;
     this.apiKeys = options.apiKeys || {};
-    this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+    this.tokenUsage = {
+      totalInputTokens: 0,
+      totalOutputTokens: 0,
+      totalCost: 0,
+    };
   }
 
   /**
@@ -46,7 +57,9 @@ class AgentController {
    * @returns {string|undefined} API key or undefined if not found
    */
   getApiKey(service) {
-    return this.apiKeys[service] || process.env[`${service.toUpperCase()}_API_KEY`];
+    return (
+      this.apiKeys[service] || process.env[`${service.toUpperCase()}_API_KEY`]
+    );
   }
 
   /**
@@ -90,7 +103,11 @@ class AgentController {
    * Reset token usage counters
    */
   resetTokenUsage() {
-    this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+    this.tokenUsage = {
+      totalInputTokens: 0,
+      totalOutputTokens: 0,
+      totalCost: 0,
+    };
   }
 
   /**
@@ -132,7 +149,7 @@ class AgentController {
       }
       return functionToJson(f);
     });
-    
+
     tools.forEach((tool) => {
       const params = tool.function.parameters;
       delete params.properties[CTX_VARS_NAME];
@@ -153,7 +170,11 @@ class AgentController {
     }
 
     if (agent.beforeModel) {
-      const beforeResult = await agent.beforeModel({ agent, messages, contextVariables: ctx });
+      const beforeResult = await agent.beforeModel({
+        agent,
+        messages,
+        contextVariables: ctx,
+      });
       if (beforeResult) {
         return beforeResult;
       }
@@ -162,11 +183,11 @@ class AgentController {
     const completion = await this.client.chat.completions.create(createParams);
 
     if (agent.afterModel && !stream) {
-      const afterResult = await agent.afterModel({ 
-        agent, 
-        messages, 
+      const afterResult = await agent.afterModel({
+        agent,
+        messages,
         response: completion,
-        contextVariables: ctx 
+        contextVariables: ctx,
       });
       if (afterResult) {
         return afterResult;
@@ -234,10 +255,15 @@ class AgentController {
 
       if (funcToCall instanceof ToolConfirmation) {
         requiresConfirmation = true;
-        const confirmMessage = funcToCall.message || `Confirm execution of ${name}?`;
-        
+        const confirmMessage =
+          funcToCall.message || `Confirm execution of ${name}?`;
+
         if (!funcToCall.autoConfirm && this.confirmationHandler) {
-          const confirmed = await this.confirmationHandler(name, args, confirmMessage);
+          const confirmed = await this.confirmationHandler(
+            name,
+            args,
+            confirmMessage
+          );
           if (!confirmed) {
             partialResponse.messages.push({
               role: "tool",
@@ -252,7 +278,11 @@ class AgentController {
       }
 
       if (agent?.beforeTool) {
-        const beforeResult = await agent.beforeTool(name, args, contextVariables);
+        const beforeResult = await agent.beforeTool(
+          name,
+          args,
+          contextVariables
+        );
         if (beforeResult === false) {
           partialResponse.messages.push({
             role: "tool",
@@ -453,9 +483,12 @@ class AgentController {
       );
 
       const message = completion.choices[0].message;
-      
+
       if (completion.usage) {
-        this.updateTokenUsage(modelOverride || activeAgent.model, completion.usage);
+        this.updateTokenUsage(
+          modelOverride || activeAgent.model,
+          completion.usage
+        );
       }
 
       debugPrint(debug, "Received completion:", message);
@@ -495,4 +528,12 @@ class AgentController {
   }
 }
 
-module.exports = { Agent, Result, Response, Session, MemoryStorage, ToolConfirmation, AgentController };
+module.exports = {
+  Agent,
+  Result,
+  Response,
+  Session,
+  MemoryStorage,
+  ToolConfirmation,
+  AgentController,
+};
