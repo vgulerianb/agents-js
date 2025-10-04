@@ -511,10 +511,19 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 
 Vikrant Guleria
 
+## Examples
+
+See the [examples directory](./examples) for practical demonstrations:
+
+- **[Basic Agent](./examples/basic-agent.js)** - Custom tools and core functionality
+- **[Multi-Agent System](./examples/multi-agent-system.js)** - Automatic agent orchestration
+- **[Advanced Features](./examples/advanced-features.js)** - Sessions, confirmations, and callbacks
+
 ## Links
 
 - [GitHub Repository](https://github.com/vgulerianb/agents-js)
 - [npm Package](https://www.npmjs.com/package/agents-js)
+- [Examples](./examples)
 
 ---
 
