@@ -69,7 +69,7 @@ function transferToAgent({ agentName }) {
    * @description Transfer to a specific agent by name
    */
   const availableAgents = [weatherAgent, timeAgent, calculationAgent];
-  const targetAgent = availableAgents.find(a => a.name === agentName);
+  const targetAgent = availableAgents.find((a) => a.name === agentName);
 
   if (targetAgent) {
     return new Result({
@@ -79,28 +79,27 @@ function transferToAgent({ agentName }) {
   }
 
   return new Result({
-    value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents.map(a => a.name).join(", ")}`,
+    value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents
+      .map((a) => a.name)
+      .join(", ")}`,
   });
 }
 
 const conversationAgent = new Agent({
   name: "ConversationManager",
   model: "gpt-4o-mini",
-  instructions: `You are a conversation manager that routes requests to specialized agents based on the user's needs:
+  instructions: `You are a conversation manager that routes requests to specialized agents.
 
-  Available agents:
-  - WeatherSpecialist: For weather questions - transfer immediately when asked about weather
-  - TimeSpecialist: For time questions - transfer immediately when asked about time
-  - CalculationSpecialist: For calculation questions - transfer immediately when asked about math
+  ROUTING RULES:
+  - If user mentions "weather", "temperature", "conditions", or "forecast" → TRANSFER to "WeatherSpecialist"
+  - If user mentions "time", "clock", "hour", or timezones → TRANSFER to "TimeSpecialist"
+  - If user mentions "calculate", "math", "add", "subtract", "multiply", or "divide" → TRANSFER to "CalculationSpecialist"
+  - For all other questions → respond directly
 
-  INSTRUCTIONS:
-  1. If user asks about weather → transfer to "WeatherSpecialist"
-  2. If user asks about time → transfer to "TimeSpecialist"
-  3. If user asks about calculations → transfer to "CalculationSpecialist"
-  4. For any other questions, respond directly
+  You MUST use the transferToAgent function when any of these keywords are detected.
+  Always explain why you're transferring to a specific agent.
 
-  Always maintain conversation context and remember previous interactions.
-  When transferring, provide a brief explanation.`,
+  Maintain conversation context and remember previous interactions.`,
   functions: [transferToAgent],
   subAgents: [weatherAgent, timeAgent, calculationAgent],
 });
@@ -123,10 +122,8 @@ async function example1_WeatherConversation() {
     userId: "user123",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response1.messages[response1.messages.length - 1].content
-  );
+  const assistantResponse = response1.messages[response1.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
 
   // Maintain context for next question
   const messages2 = [
@@ -143,10 +140,8 @@ async function example1_WeatherConversation() {
   // Store conversation history in session
   await session.set("conversation_history", response2.messages);
 
-  console.log(
-    "🤖 Assistant:",
-    response2.messages[response2.messages.length - 1].content
-  );
+  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
 
   console.log(
     `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
@@ -168,10 +163,8 @@ async function example2_TimezoneConversation() {
     userId: "user456",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response1.messages[response1.messages.length - 1].content
-  );
+  const assistantResponse = response1.messages[response1.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
 
   // Continue conversation with context
   const messages2 = [
@@ -190,10 +183,8 @@ async function example2_TimezoneConversation() {
     userId: "user456",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response2.messages[response2.messages.length - 1].content
-  );
+  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
 
   // Store conversation history in session
   await session.set("timezone_conversation", response2.messages);
@@ -224,10 +215,8 @@ async function example3_MixedConversation() {
     userId: "user789",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response1.messages[response1.messages.length - 1].content
-  );
+  const assistantResponse = response1.messages[response1.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
 
   // Continue with weather question
   const messages2 = [
@@ -247,10 +236,8 @@ async function example3_MixedConversation() {
     userId: "user789",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response2.messages[response2.messages.length - 1].content
-  );
+  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
 
   // Store conversation history in session
   await session.set("mixed_conversation", response2.messages);
@@ -281,13 +268,14 @@ async function example4_SessionPersistence() {
     userId: "user101",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response1.messages[response1.messages.length - 1].content
-  );
+  const assistantResponse = response1.messages[response1.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
 
   // Store in session for persistence
-  await session.set("user_info", { favoriteFood: "pizza", location: "California" });
+  await session.set("user_info", {
+    favoriteFood: "pizza",
+    location: "California",
+  });
 
   // Second interaction (should remember context)
   const messages2 = [
@@ -301,10 +289,8 @@ async function example4_SessionPersistence() {
     userId: "user101",
   });
 
-  console.log(
-    "🤖 Assistant:",
-    response2.messages[response2.messages.length - 1].content
-  );
+  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
+  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
 
   // Show session data
   console.log("\n📊 Session Data:");
