@@ -8,7 +8,12 @@ const debugPrint = (debug, ...args) => {
 const mergeFields = (target, source) => {
   for (const [key, value] of Object.entries(source)) {
     if (typeof value === "string") {
-      target[key] = (target[key] || "") + value;
+      // Don't concatenate function names, IDs, types, or arguments - they should be set once
+      if (key === "name" || key === "id" || key === "type" || key === "arguments") {
+        target[key] = value;
+      } else {
+        target[key] = (target[key] || "") + value;
+      }
     } else if (value !== null && typeof value === "object") {
       target[key] = target[key] || {};
       mergeFields(target[key], value);

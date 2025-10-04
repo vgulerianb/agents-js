@@ -213,12 +213,15 @@ class AgentController {
     // Remove duplicate functions before creating tools
     const uniqueFunctions = agent.functions.filter((f, index, arr) => {
       const name = f instanceof ToolConfirmation ? f.tool.name : f.name;
-      return arr.findIndex(func => {
-        const funcName = func instanceof ToolConfirmation ? func.tool.name : func.name;
-        return funcName === name;
-      }) === index;
+      return (
+        arr.findIndex((func) => {
+          const funcName =
+            func instanceof ToolConfirmation ? func.tool.name : func.name;
+          return funcName === name;
+        }) === index
+      );
     });
-    
+
     const tools = uniqueFunctions.map((f) => {
       if (f instanceof ToolConfirmation) {
         return functionToJson(f.tool);
@@ -237,13 +240,15 @@ class AgentController {
       model: modelOverride || agent.model,
       messages,
       tools: tools.length ? tools : undefined,
-      tool_choice: tools.length ? (agent.toolChoice || "auto") : undefined,
+      tool_choice: tools.length ? agent.toolChoice || "auto" : undefined,
       stream,
     };
 
     // Debug logging for toolChoice issue
-    if (debug && createParams.tool_choice) {
-      console.log("Debug - tool_choice:", createParams.tool_choice, "type:", typeof createParams.tool_choice);
+    if (debug) {
+      console.log("Debug - agent.toolChoice:", agent.toolChoice, "type:", typeof agent.toolChoice);
+      console.log("Debug - createParams.tool_choice:", createParams.tool_choice, "type:", typeof createParams.tool_choice);
+      console.log("Debug - tools count:", tools.length);
     }
 
     if (tools.length) {
@@ -304,12 +309,15 @@ class AgentController {
     // Remove duplicate functions by name to prevent issues
     const uniqueFunctions = functions.filter((f, index, arr) => {
       const name = f instanceof ToolConfirmation ? f.tool.name : f.name;
-      return arr.findIndex(func => {
-        const funcName = func instanceof ToolConfirmation ? func.tool.name : func.name;
-        return funcName === name;
-      }) === index;
+      return (
+        arr.findIndex((func) => {
+          const funcName =
+            func instanceof ToolConfirmation ? func.tool.name : func.name;
+          return funcName === name;
+        }) === index
+      );
     });
-    
+
     uniqueFunctions.forEach((f) => {
       if (f instanceof ToolConfirmation) {
         functionMap[f.tool.name] = f;
@@ -337,7 +345,22 @@ class AgentController {
         continue;
       }
 
-      const args = JSON.parse(toolCall.function.arguments);
+      debugPrint(debug, `Raw tool arguments: "${toolCall.function.arguments}"`);
+      
+      // Check if the tool call arguments are complete (valid JSON)
+      let args;
+      try {
+        args = JSON.parse(toolCall.function.arguments);
+      } catch (error) {
+        debugPrint(debug, `Incomplete tool call arguments, providing error response: ${error.message}`);
+        partialResponse.messages.push({
+          role: "tool",
+          tool_call_id: toolCall.id,
+          content: `Error: Incomplete tool call arguments - ${error.message}`,
+        });
+        continue;
+      }
+      
       debugPrint(debug, `Processing tool call: ${name} with arguments`, args);
 
       let funcToCall = functionMap[name];
@@ -444,7 +467,7 @@ class AgentController {
     this.registerAgent(agent);
 
     // Add transferToAgent function to agent's functions if not already present
-    if (!agent.functions.some(f => f.name === 'transferToAgent')) {
+    if (!agent.functions.some((f) => f.name === "transferToAgent")) {
       agent.functions = [this.transferToAgent, ...agent.functions];
     }
     agent.instructions =
@@ -575,7 +598,7 @@ class AgentController {
     this.registerAgent(agent);
 
     // Add transferToAgent function to agent's functions if not already present
-    if (!agent.functions.some(f => f.name === 'transferToAgent')) {
+    if (!agent.functions.some((f) => f.name === "transferToAgent")) {
       agent.functions = [this.transferToAgent, ...agent.functions];
     }
     agent.instructions =

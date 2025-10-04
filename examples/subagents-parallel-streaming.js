@@ -54,10 +54,16 @@ function searchMovies({ query, location = "New York" }) {
   );
 
   return new Result({
-    value: `Found ${filteredMovies.length} movies in ${location}:\n${filteredMovies
+    value: `Found ${
+      filteredMovies.length
+    } movies in ${location}:\n${filteredMovies
       .map(
         (movie) =>
-          `🎬 ${movie.title}\n   Theater: ${movie.theater}\n   Showtimes: ${movie.showtimes.join(", ")}\n   Price: ${movie.price}`
+          `🎬 ${movie.title}\n   Theater: ${
+            movie.theater
+          }\n   Showtimes: ${movie.showtimes.join(", ")}\n   Price: ${
+            movie.price
+          }`
       )
       .join("\n\n")}`,
   });
@@ -115,7 +121,9 @@ function scheduleMeeting({ title, date, time, duration, attendees }) {
    * @description Schedule a meeting
    */
   return new Result({
-    value: `📅 Scheduled meeting "${title}" for ${date} at ${time} (${duration} minutes) with ${attendees.join(", ")}`,
+    value: `📅 Scheduled meeting "${title}" for ${date} at ${time} (${duration} minutes) with ${attendees.join(
+      ", "
+    )}`,
     contextVariables: {
       meeting: {
         title,
@@ -198,8 +206,13 @@ function transferToAgent({ agentName }) {
    * @param {string} agentName - Name of the agent to transfer to
    * @description Transfer to a specific agent by name
    */
-  const availableAgents = [movieAgent, invitationAgent, schedulingAgent, timeAgent];
-  const targetAgent = availableAgents.find(a => a.name === agentName);
+  const availableAgents = [
+    movieAgent,
+    invitationAgent,
+    schedulingAgent,
+    timeAgent,
+  ];
+  const targetAgent = availableAgents.find((a) => a.name === agentName);
 
   if (targetAgent) {
     return new Result({
@@ -209,7 +222,9 @@ function transferToAgent({ agentName }) {
   }
 
   return new Result({
-    value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents.map(a => a.name).join(", ")}`,
+    value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents
+      .map((a) => a.name)
+      .join(", ")}`,
   });
 }
 
@@ -242,7 +257,10 @@ async function runBasicExample() {
 
   try {
     const response = await controller.run(coordinator, messages);
-    console.log("🤖 Assistant:", response.messages[response.messages.length - 1].content);
+    console.log(
+      "🤖 Assistant:",
+      response.messages[response.messages.length - 1].content
+    );
     console.log(`💰 Cost: $${response.cost.toFixed(4)}\n`);
   } catch (error) {
     console.error("❌ Error:", error.message);
@@ -255,13 +273,17 @@ async function runComplexExample() {
   const messages = [
     {
       role: "user",
-      content: "I want to plan a movie night. First, show me what movies are playing tonight, then help me book tickets for Spider-Man at 7:45 PM.",
+      content:
+        "I want to plan a movie night. First, show me what movies are playing tonight, then help me book tickets for Spider-Man at 7:45 PM.",
     },
   ];
 
   try {
     const response = await controller.run(coordinator, messages);
-    console.log("🤖 Assistant:", response.messages[response.messages.length - 1].content);
+    console.log(
+      "🤖 Assistant:",
+      response.messages[response.messages.length - 1].content
+    );
     console.log(`💰 Cost: $${response.cost.toFixed(4)}\n`);
   } catch (error) {
     console.error("❌ Error:", error.message);
@@ -274,13 +296,21 @@ async function runStreamingExample() {
   const messages = [
     {
       role: "user",
-      content: "Plan a team meeting for next Friday at 2 PM, check everyone's availability, and send out calendar invites to the team.",
+      content:
+        "Plan a team meeting for next Friday at 2 PM, check everyone's availability, and send out calendar invites to the team.",
     },
   ];
 
   try {
     console.log("🔄 Starting streaming response...\n");
-    const stream = await controller.run(coordinator, messages, {}, null, true, true);
+    const stream = await controller.run(
+      coordinator,
+      messages,
+      {},
+      null,
+      true,
+      true
+    );
 
     for await (const chunk of stream) {
       if (chunk.delim === "start") {
@@ -321,8 +351,15 @@ async function runSessionExample() {
   ];
 
   try {
-    const response = await controller.run(coordinator, messages, contextVariables);
-    console.log("🤖 Assistant:", response.messages[response.messages.length - 1].content);
+    const response = await controller.run(
+      coordinator,
+      messages,
+      contextVariables
+    );
+    console.log(
+      "🤖 Assistant:",
+      response.messages[response.messages.length - 1].content
+    );
     console.log(`💰 Cost: $${response.cost.toFixed(4)}\n`);
 
     // Show session data
