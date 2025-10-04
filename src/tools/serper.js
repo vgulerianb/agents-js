@@ -81,7 +81,7 @@ async function fallbackToFirecrawl(query, firecrawlKey) {
   // For demo purposes, we'll search for the query on a search engine and scrape results
   const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 
-  return fetch("https://api.firecrawl.dev/v0/scrape", {
+  return fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${firecrawlKey}`,

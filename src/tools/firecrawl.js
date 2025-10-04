@@ -18,7 +18,7 @@ function firecrawlScrape({ url, apiKey, context_variables }) {
     });
   }
 
-  return fetch("https://api.firecrawl.dev/v0/scrape", {
+  return fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${key}`,
@@ -74,7 +74,7 @@ function firecrawlCrawl({ url, apiKey, limit = 10, context_variables }) {
     });
   }
 
-  return fetch("https://api.firecrawl.dev/v0/crawl", {
+  return fetch("https://api.firecrawl.dev/v2/crawl", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${key}`,
@@ -83,9 +83,7 @@ function firecrawlCrawl({ url, apiKey, limit = 10, context_variables }) {
     body: JSON.stringify({
       url: url,
       limit: limit,
-      scrapeOptions: {
-        formats: ["markdown"],
-      },
+      formats: ["markdown"],
     }),
   })
     .then((res) => res.json())
