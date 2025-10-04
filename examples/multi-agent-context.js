@@ -50,7 +50,8 @@ function transferToTime() {
 
 function transferToCalculation() {
   return new Result({
-    value: "Transferring to calculation specialist for mathematical operations.",
+    value:
+      "Transferring to calculation specialist for mathematical operations.",
     agent: calculationAgent,
   });
 }
@@ -76,16 +77,22 @@ async function example1_WeatherConversation() {
   const session = new Session();
 
   const messages1 = [
-    { role: "user", content: "What's the current weather in Sarkaghat, India?" },
+    {
+      role: "user",
+      content: "What's the current weather in Sarkaghat, India?",
+    },
   ];
 
   console.log("🤖 User: What's the current weather in Sarkaghat, India?");
   const response1 = await controller.run(conversationAgent, messages1, {
     session: session,
-    userId: "user123"
+    userId: "user123",
   });
 
-  console.log("🤖 Assistant:", response1.messages[response1.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response1.messages[response1.messages.length - 1].content
+  );
 
   // Maintain context for next question
   const messages2 = [
@@ -96,12 +103,17 @@ async function example1_WeatherConversation() {
   console.log("\n🤖 User: What about New York City?");
   const response2 = await controller.run(conversationAgent, messages2, {
     session: session,
-    userId: "user123"
+    userId: "user123",
   });
 
-  console.log("🤖 Assistant:", response2.messages[response2.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response2.messages[response2.messages.length - 1].content
+  );
 
-  console.log(`\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`);
+  console.log(
+    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+  );
 }
 
 async function example2_TimezoneConversation() {
@@ -116,26 +128,39 @@ async function example2_TimezoneConversation() {
   console.log("🤖 User: What time is it in Tokyo right now?");
   const response1 = await controller.run(conversationAgent, messages1, {
     session: session,
-    userId: "user456"
+    userId: "user456",
   });
 
-  console.log("🤖 Assistant:", response1.messages[response1.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response1.messages[response1.messages.length - 1].content
+  );
 
   // Continue conversation with context
   const messages2 = [
     ...response1.messages,
-    { role: "user", content: "What's the time difference between Tokyo and London?" },
+    {
+      role: "user",
+      content: "What's the time difference between Tokyo and London?",
+    },
   ];
 
-  console.log("\n🤖 User: What's the time difference between Tokyo and London?");
+  console.log(
+    "\n🤖 User: What's the time difference between Tokyo and London?"
+  );
   const response2 = await controller.run(conversationAgent, messages2, {
     session: session,
-    userId: "user456"
+    userId: "user456",
   });
 
-  console.log("🤖 Assistant:", response2.messages[response2.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response2.messages[response2.messages.length - 1].content
+  );
 
-  console.log(`\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`);
+  console.log(
+    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+  );
 }
 
 async function example3_MixedConversation() {
@@ -144,51 +169,79 @@ async function example3_MixedConversation() {
   const session = new Session();
 
   const messages1 = [
-    { role: "user", content: "I need to calculate how much 25°C is in Fahrenheit for my trip planning." },
+    {
+      role: "user",
+      content:
+        "I need to calculate how much 25°C is in Fahrenheit for my trip planning.",
+    },
   ];
 
-  console.log("🤖 User: I need to calculate how much 25°C is in Fahrenheit for my trip planning.");
+  console.log(
+    "🤖 User: I need to calculate how much 25°C is in Fahrenheit for my trip planning."
+  );
   const response1 = await controller.run(conversationAgent, messages1, {
     session: session,
-    userId: "user789"
+    userId: "user789",
   });
 
-  console.log("🤖 Assistant:", response1.messages[response1.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response1.messages[response1.messages.length - 1].content
+  );
 
   // Continue with weather question
   const messages2 = [
     ...response1.messages,
-    { role: "user", content: "Now I need to know the current weather in that location for my trip." },
+    {
+      role: "user",
+      content:
+        "Now I need to know the current weather in that location for my trip.",
+    },
   ];
 
-  console.log("\n🤖 User: Now I need to know the current weather in that location for my trip.");
+  console.log(
+    "\n🤖 User: Now I need to know the current weather in that location for my trip."
+  );
   const response2 = await controller.run(conversationAgent, messages2, {
     session: session,
-    userId: "user789"
+    userId: "user789",
   });
 
-  console.log("🤖 Assistant:", response2.messages[response2.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response2.messages[response2.messages.length - 1].content
+  );
 
-  console.log(`\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`);
+  console.log(
+    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+  );
 }
 
 async function example4_SessionPersistence() {
-  console.log("\n=== Example 4: Session Persistence Across Multiple Interactions ===\n");
+  console.log(
+    "\n=== Example 4: Session Persistence Across Multiple Interactions ===\n"
+  );
 
   const session = new Session();
 
   // First interaction
   const messages1 = [
-    { role: "user", content: "Remember that I like pizza and I'm from California." },
+    {
+      role: "user",
+      content: "Remember that I like pizza and I'm from California.",
+    },
   ];
 
   console.log("🤖 User: Remember that I like pizza and I'm from California.");
   const response1 = await controller.run(conversationAgent, messages1, {
     session: session,
-    userId: "user101"
+    userId: "user101",
   });
 
-  console.log("🤖 Assistant:", response1.messages[response1.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response1.messages[response1.messages.length - 1].content
+  );
 
   // Second interaction (should remember context)
   const messages2 = [
@@ -199,17 +252,22 @@ async function example4_SessionPersistence() {
   console.log("\n🤖 User: What's my favorite food and where am I from?");
   const response2 = await controller.run(conversationAgent, messages2, {
     session: session,
-    userId: "user101"
+    userId: "user101",
   });
 
-  console.log("🤖 Assistant:", response2.messages[response2.messages.length - 1].content);
+  console.log(
+    "🤖 Assistant:",
+    response2.messages[response2.messages.length - 1].content
+  );
 
   // Show session data
   console.log("\n📊 Session Data:");
   const conversationData = await session.get("conversation_history");
   console.log(`Total messages in session: ${conversationData.length}`);
 
-  console.log(`\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`);
+  console.log(
+    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+  );
 }
 
 async function main() {
@@ -224,7 +282,6 @@ async function main() {
 
     console.log("\n" + "=" * 50);
     console.log("✅ All multi-agent context examples completed successfully!");
-
   } catch (error) {
     console.error("❌ Error running examples:", error.message);
     console.log("\nMake sure you have:");
