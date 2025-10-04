@@ -255,17 +255,11 @@ declare module "agents-js" {
 declare module "agents-js/tools" {
   import { Result } from "agents-js";
 
-  export function serperSearch(params: {
-    query: string;
-  }): Promise<Result>;
+  export function serperSearch(params: { query: string }): Promise<Result>;
 
-  export function firecrawlScrape(params: {
-    url: string;
-  }): Promise<Result>;
+  export function firecrawlScrape(params: { url: string }): Promise<Result>;
 
-  export function firecrawlSearch(params: {
-    query: string;
-  }): Promise<Result>;
+  export function firecrawlSearch(params: { query: string }): Promise<Result>;
 
   export function firecrawlCrawl(params: {
     url: string;

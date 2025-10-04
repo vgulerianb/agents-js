@@ -65,7 +65,12 @@ class Result {
   /**
    * @param {ResultConfig} config - Result configuration
    */
-  constructor({ value = "", agent = null, agentName = null, contextVariables = {} } = {}) {
+  constructor({
+    value = "",
+    agent = null,
+    agentName = null,
+    contextVariables = {},
+  } = {}) {
     this.value = value;
     this.agent = agent;
     this.agentName = agentName;

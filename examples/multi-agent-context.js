@@ -156,7 +156,7 @@ async function example1_WeatherConversation() {
   );
 
   console.log(
-    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
   );
 }
 
@@ -214,7 +214,7 @@ async function example2_TimezoneConversation() {
   await session.set("timezone_conversation", response2.messages);
 
   console.log(
-    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
   );
 }
 
@@ -279,7 +279,7 @@ async function example3_MixedConversation() {
   await session.set("mixed_conversation", response2.messages);
 
   console.log(
-    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
   );
 }
 
@@ -343,12 +343,19 @@ async function example4_SessionPersistence() {
   // Show session data
   console.log("\n📊 Session Data:");
   const userInfo = await session.get("user_info");
-  const conversationData = await session.get("conversation_history");
+  const conversationHistory = await session.get("conversation_history");
+  const timezoneConversation = await session.get("timezone_conversation");
+  const mixedConversation = await session.get("mixed_conversation");
+  
+  const totalMessages = (conversationHistory?.length || 0) + 
+                       (timezoneConversation?.length || 0) + 
+                       (mixedConversation?.length || 0);
+  
   console.log(`User info:`, userInfo);
-  console.log(`Total messages in session: ${conversationData?.length || 0}`);
+  console.log(`Total messages in session: ${totalMessages}`);
 
   console.log(
-    `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
+    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
   );
 }
 

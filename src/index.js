@@ -73,7 +73,7 @@ class AgentController {
     return {
       inputTokens,
       outputTokens,
-      totalTokens: inputTokens + outputTokens
+      totalTokens: inputTokens + outputTokens,
     };
   }
 
@@ -95,7 +95,7 @@ class AgentController {
       inputTokens: usage.prompt_tokens || 0,
       outputTokens: usage.completion_tokens || 0,
       totalTokens: usage.total_tokens || 0,
-      ...tokenDetails
+      ...tokenDetails,
     };
   }
 
@@ -131,17 +131,31 @@ class AgentController {
     const availableAgents = [currentAgent, ...(currentAgent.subAgents || [])];
 
     // Simple keyword-based routing
-    if (userQuery.includes("weather") || userQuery.includes("temperature") || userQuery.includes("forecast")) {
-      return availableAgents.find(a => a.name === "WeatherSpecialist");
+    if (
+      userQuery.includes("weather") ||
+      userQuery.includes("temperature") ||
+      userQuery.includes("forecast")
+    ) {
+      return availableAgents.find((a) => a.name === "WeatherSpecialist");
     }
 
-    if (userQuery.includes("time") || userQuery.includes("clock") || userQuery.includes("hour")) {
-      return availableAgents.find(a => a.name === "TimeSpecialist");
+    if (
+      userQuery.includes("time") ||
+      userQuery.includes("clock") ||
+      userQuery.includes("hour")
+    ) {
+      return availableAgents.find((a) => a.name === "TimeSpecialist");
     }
 
-    if (userQuery.includes("calculate") || userQuery.includes("math") || userQuery.includes("add") ||
-        userQuery.includes("subtract") || userQuery.includes("multiply") || userQuery.includes("divide")) {
-      return availableAgents.find(a => a.name === "CalculationSpecialist");
+    if (
+      userQuery.includes("calculate") ||
+      userQuery.includes("math") ||
+      userQuery.includes("add") ||
+      userQuery.includes("subtract") ||
+      userQuery.includes("multiply") ||
+      userQuery.includes("divide")
+    ) {
+      return availableAgents.find((a) => a.name === "CalculationSpecialist");
     }
 
     // Default to current agent if no specific routing matches
@@ -248,7 +262,7 @@ class AgentController {
     }
   }
 
-  async handleToolCalls(toolCalls, functions, contextVariables, debug, agent) {
+  async handleToolCalls(toolCalls, functions, contextVariables, debug, agent, messages = []) {
     const functionMap = {};
     functions.forEach((f) => {
       if (f instanceof ToolConfirmation) {
@@ -461,7 +475,8 @@ class AgentController {
         activeAgent.functions,
         ctx,
         debug,
-        activeAgent
+        activeAgent,
+        history
       );
 
       history.push(...partialResponse.messages);
@@ -554,7 +569,8 @@ class AgentController {
         activeAgent.functions,
         ctx,
         debug,
-        activeAgent
+        activeAgent,
+        history
       );
 
       history.push(...partialResponse.messages);
