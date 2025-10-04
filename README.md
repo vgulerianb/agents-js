@@ -64,7 +64,8 @@ const {
   firecrawlCrawl,
 } = require("agents-js/tools");
 
-serperSearch({ query: "AI agents 2025", apiKey: "..." });
+// serperSearch automatically falls back to Firecrawl if Serper key is missing
+serperSearch({ query: "AI agents 2025" });
 firecrawlScrape({ url: "https://example.com", apiKey: "..." });
 ```
 
@@ -115,6 +116,8 @@ const key = controller.getApiKey("serper");
 1. Direct parameter in tool call: `serperSearch({ query: "...", apiKey: "key" })`
 2. AgentController configured keys
 3. Environment variables (`SERPER_API_KEY`, `FIRECRAWL_API_KEY`)
+
+**Automatic Fallback**: `serperSearch` automatically falls back to Firecrawl if the Serper API key is missing or if the Serper API call fails. This ensures reliable web search functionality even if one service is unavailable.
 
 ### Lifecycle Callbacks
 

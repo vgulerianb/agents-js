@@ -13,7 +13,7 @@ const controller = new AgentController(client);
 const searchAgent = new Agent({
   name: "SearchAssistant",
   model: "gpt-4o-mini",
-  instructions: "You are a helpful search assistant. Use the search tool to find information on the web when needed.",
+  instructions: "You are a helpful search assistant. Use the search tool to find information on the web when needed. The search tool automatically falls back between Serper and Firecrawl if one API key is missing.",
   functions: [serperSearch],
 });
 
