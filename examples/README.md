@@ -7,9 +7,20 @@ This directory contains practical examples demonstrating the features of agents-
 Before running the examples, make sure you have:
 
 1. Installed dependencies: `npm install`
-2. Set your OpenAI API key: `export OPENAI_API_KEY=your_key_here`
-3. (Optional) For web search examples: `export SERPER_API_KEY=your_serper_key`
-4. (Optional) For web scraping examples: `export FIRECRAWL_API_KEY=your_firecrawl_key`
+2. Create a `.env` file in the project root (copy from `.env.example`):
+   ```bash
+   cp .env.example .env
+   ```
+3. Configure your `.env` file with your settings:
+   ```env
+   # OpenAI Configuration (or compatible endpoint)
+   OPENAI_API_KEY=your-api-key
+   OPENAI_BASE_URL=http://localhost:3002/v1  # Optional: for local LLM endpoints
+   
+   # External Tool API Keys (optional)
+   SERPER_API_KEY=your-serper-key
+   FIRECRAWL_API_KEY=your-firecrawl-key
+   ```
 
 ## Examples
 

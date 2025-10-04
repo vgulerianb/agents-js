@@ -22,11 +22,15 @@ npm install agents-js
 ## Quick Start
 
 ```javascript
+require("dotenv").config();
 const OpenAI = require("openai");
 const { Agent, AgentController } = require("agents-js");
 const { serperSearch } = require("agents-js/tools");
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const client = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL, // Optional: for local LLM endpoints
+});
 
 const controller = new AgentController(client, {
   apiKeys: {
@@ -390,10 +394,34 @@ See the [examples directory](./examples) for complete working examples:
 
 ## Environment Variables
 
+Create a `.env` file in your project root:
+
+```env
+# OpenAI Configuration (or compatible endpoint)
+OPENAI_API_KEY=your-api-key
+OPENAI_BASE_URL=http://localhost:3002/v1  # Optional: for local LLM endpoints
+
+# External Tool API Keys (optional)
+SERPER_API_KEY=your-serper-key
+FIRECRAWL_API_KEY=your-firecrawl-key
+```
+
+**Using Local LLM Endpoints:**
+
+agents-js works with any OpenAI-compatible API endpoint. For example, to use a local LLM:
+
 ```bash
-OPENAI_API_KEY=sk-...        # Required for OpenAI
-SERPER_API_KEY=...           # Optional for web search
-FIRECRAWL_API_KEY=...        # Optional for web scraping
+# Example: Local LLM at localhost:3002
+OPENAI_API_KEY=your-local-key
+OPENAI_BASE_URL=http://localhost:3002/v1
+
+# Example: Ollama
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+
+# Example: LM Studio
+OPENAI_API_KEY=lm-studio
+OPENAI_BASE_URL=http://localhost:1234/v1
 ```
 
 ## TypeScript

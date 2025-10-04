@@ -1,9 +1,11 @@
+require("dotenv").config();
 const OpenAI = require("openai");
 const { Agent, AgentController } = require("../src/index");
 const { serperSearch, firecrawlScrape } = require("../src/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL,
 });
 
 const controller = new AgentController(client, {
@@ -34,7 +36,11 @@ async function example1_UsingConfiguredKeys() {
 async function example2_SettingKeysAfterInit() {
   console.log("\n=== Example 2: Setting Keys After Initialization ===\n");
 
-  const controller2 = new AgentController(client);
+  const client2 = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+    baseURL: process.env.OPENAI_BASE_URL,
+  });
+  const controller2 = new AgentController(client2);
   
   controller2.setApiKey("serper", process.env.SERPER_API_KEY);
   controller2.setApiKey("firecrawl", process.env.FIRECRAWL_API_KEY);
@@ -54,7 +60,11 @@ async function example2_SettingKeysAfterInit() {
 async function example3_FallbackToEnvironment() {
   console.log("\n=== Example 3: Fallback to Environment Variables ===\n");
   
-  const controller3 = new AgentController(client);
+  const client3 = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+    baseURL: process.env.OPENAI_BASE_URL,
+  });
+  const controller3 = new AgentController(client3);
 
   console.log("No API keys configured explicitly");
   console.log("Will automatically fall back to environment variables:");

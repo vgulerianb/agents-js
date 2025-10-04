@@ -1,9 +1,11 @@
+require("dotenv").config();
 const OpenAI = require("openai");
 const { Agent, AgentController, Result } = require("../src/index");
 const { serperSearch, calculate } = require("../src/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL,
 });
 
 const controller = new AgentController(client);

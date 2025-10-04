@@ -1,9 +1,11 @@
+require("dotenv").config();
 const OpenAI = require("openai");
 const { Agent, AgentController, Result, ToolConfirmation } = require("../src/index");
 const readline = require("readline");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL,
 });
 
 function deleteFile({ filename }) {
