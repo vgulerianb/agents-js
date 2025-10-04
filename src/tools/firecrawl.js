@@ -6,13 +6,15 @@ function firecrawlScrape({ url, apiKey, context_variables }) {
    * @param {string} apiKey - Firecrawl API key (optional)
    * @description Scrape web pages using Firecrawl.dev API
    */
-  const key = apiKey || 
-              (context_variables?._controller?.getApiKey("firecrawl")) || 
-              process.env.FIRECRAWL_API_KEY;
-  
+  const key =
+    apiKey ||
+    context_variables?._controller?.getApiKey("firecrawl") ||
+    process.env.FIRECRAWL_API_KEY;
+
   if (!key) {
     return new Result({
-      value: "Error: Firecrawl API key not provided. Set FIRECRAWL_API_KEY environment variable or pass apiKey parameter.",
+      value:
+        "Error: Firecrawl API key not provided. Set FIRECRAWL_API_KEY environment variable or pass apiKey parameter.",
     });
   }
 
@@ -30,13 +32,15 @@ function firecrawlScrape({ url, apiKey, context_variables }) {
     .then((res) => res.json())
     .then((data) => {
       if (data.success) {
-        const content = data.data?.markdown || data.data?.html || data.data?.content;
+        const content =
+          data.data?.markdown || data.data?.html || data.data?.content;
         if (content) {
-          const truncated = content.length > 5000 
-            ? content.substring(0, 5000) + "\n...(truncated)"
-            : content;
-          return new Result({ 
-            value: `Content from ${url}:\n\n${truncated}` 
+          const truncated =
+            content.length > 5000
+              ? content.substring(0, 5000) + "\n...(truncated)"
+              : content;
+          return new Result({
+            value: `Content from ${url}:\n\n${truncated}`,
           });
         }
       }
@@ -58,13 +62,15 @@ function firecrawlCrawl({ url, apiKey, limit = 10, context_variables }) {
    * @param {number} limit - Maximum number of pages to crawl
    * @description Crawl multiple pages from a website using Firecrawl.dev API
    */
-  const key = apiKey || 
-              (context_variables?._controller?.getApiKey("firecrawl")) || 
-              process.env.FIRECRAWL_API_KEY;
-  
+  const key =
+    apiKey ||
+    context_variables?._controller?.getApiKey("firecrawl") ||
+    process.env.FIRECRAWL_API_KEY;
+
   if (!key) {
     return new Result({
-      value: "Error: Firecrawl API key not provided. Set FIRECRAWL_API_KEY environment variable or pass apiKey parameter.",
+      value:
+        "Error: Firecrawl API key not provided. Set FIRECRAWL_API_KEY environment variable or pass apiKey parameter.",
     });
   }
 
@@ -101,4 +107,3 @@ function firecrawlCrawl({ url, apiKey, limit = 10, context_variables }) {
 }
 
 module.exports = { firecrawlScrape, firecrawlCrawl };
-
