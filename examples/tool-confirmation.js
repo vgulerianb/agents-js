@@ -1,6 +1,11 @@
 require("dotenv").config();
 const OpenAI = require("openai");
-const { Agent, AgentController, Result, ToolConfirmation } = require("../src/index");
+const {
+  Agent,
+  AgentController,
+  Result,
+  ToolConfirmation,
+} = require("../src/index");
 const readline = require("readline");
 
 const client = new OpenAI({
@@ -24,7 +29,7 @@ async function confirmationHandler(toolName, args, message) {
     console.log(`\n${message}`);
     console.log(`Tool: ${toolName}`);
     console.log(`Arguments:`, JSON.stringify(args, null, 2));
-    
+
     rl.question("Proceed? (yes/no): ", (answer) => {
       rl.close();
       resolve(answer.toLowerCase() === "yes" || answer.toLowerCase() === "y");
@@ -39,11 +44,13 @@ const controller = new AgentController(client, {
 const agent = new Agent({
   name: "FileAgent",
   model: "gpt-4o-mini",
-  instructions: "You are a file management assistant. You can delete files when requested.",
+  instructions:
+    "You are a file management assistant. You can delete files when requested.",
   functions: [
     new ToolConfirmation({
       tool: deleteFile,
-      message: "⚠️  DANGEROUS OPERATION: Are you sure you want to delete this file?",
+      message:
+        "⚠️  DANGEROUS OPERATION: Are you sure you want to delete this file?",
     }),
   ],
 });
@@ -62,4 +69,3 @@ async function main() {
 }
 
 main().catch(console.error);
-

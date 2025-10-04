@@ -1,21 +1,18 @@
 const { Result } = require("../types");
 
-function serperSearch({ query, apiKey, context_variables }) {
+function serperSearch({ query, context_variables }) {
   /**
    * @param {string} query - The search query
-   * @param {string} apiKey - Serper API key (optional)
    * @description Search the web using Serper.dev API with automatic fallback to Firecrawl
    */
-  const key = apiKey ||
-              (context_variables?._controller?.getApiKey("serper")) ||
-              process.env.SERPER_API_KEY;
+  const key = context_variables?._controller?.getApiKey("serper") || process.env.SERPER_API_KEY;
 
   const firecrawlKey = context_variables?._controller?.getApiKey("firecrawl") ||
                        process.env.FIRECRAWL_API_KEY;
 
   if (!key && !firecrawlKey) {
     return new Result({
-      value: "Error: No API keys found for web search. Set SERPER_API_KEY or FIRECRAWL_API_KEY environment variable.",
+      value: "Error: No API keys found for web search. Set SERPER_API_KEY or FIRECRAWL_API_KEY environment variables or configure keys in AgentController.",
     });
   }
 

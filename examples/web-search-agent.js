@@ -13,7 +13,8 @@ const controller = new AgentController(client);
 const searchAgent = new Agent({
   name: "SearchAssistant",
   model: "gpt-4o-mini",
-  instructions: "You are a helpful search assistant. Use the search tool to find information on the web when needed. The search tool automatically falls back between Serper and Firecrawl if one API key is missing.",
+  instructions:
+    "You are a helpful search assistant. Use the search tool to find information on the web when needed. The search tool automatically falls back between Serper and Firecrawl if one API key is missing.",
   functions: [serperSearch],
 });
 
@@ -24,11 +25,18 @@ async function main() {
 
   console.log("Running search agent...\n");
 
-  const response = await controller.run(searchAgent, messages, {}, null, false, true);
+  const response = await controller.run(
+    searchAgent,
+    messages,
+    {},
+    null,
+    false,
+    true
+  );
 
   console.log("\n=== Response ===");
   console.log(response.messages[response.messages.length - 1].content);
-  
+
   console.log("\n=== Token Usage ===");
   console.log(`Input tokens: ${response.tokenUsage.totalInputTokens}`);
   console.log(`Output tokens: ${response.tokenUsage.totalOutputTokens}`);
@@ -36,4 +44,3 @@ async function main() {
 }
 
 main().catch(console.error);
-

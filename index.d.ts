@@ -256,17 +256,14 @@ declare module "agents-js/tools" {
 
   export function serperSearch(params: {
     query: string;
-    apiKey?: string;
   }): Promise<Result>;
 
   export function firecrawlScrape(params: {
     url: string;
-    apiKey?: string;
   }): Promise<Result>;
 
   export function firecrawlCrawl(params: {
     url: string;
-    apiKey?: string;
     limit?: number;
   }): Promise<Result>;
 

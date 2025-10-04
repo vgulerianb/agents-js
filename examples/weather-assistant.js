@@ -18,6 +18,10 @@ const weatherAgent = new Agent({
   2. Get current time for any timezone
   3. Perform weather-related calculations (temperature conversions, etc.)
 
+  When users ask about weather, ALWAYS use the serperSearch tool first to get current information.
+  For time questions, use getCurrentTime tool.
+  For calculations, use calculate tool.
+
   Always provide accurate, up-to-date information and explain your calculations clearly.`,
   functions: [serperSearch, getCurrentTime, calculate],
 });
@@ -30,9 +34,12 @@ async function example1_CurrentWeather() {
   ];
 
   const response = await controller.run(weatherAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
-  console.log(`\nCost: $${response.cost?.toFixed(4) || '0.0000'}`);
+  console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
 
 async function example2_TimezoneConversion() {
@@ -43,48 +50,72 @@ async function example2_TimezoneConversion() {
   ];
 
   const response = await controller.run(weatherAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
-  console.log(`\nCost: $${response.cost?.toFixed(4) || '0.0000'}`);
+  console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
 
 async function example3_TemperatureConversion() {
   console.log("\n=== Example 3: Temperature Conversion ===\n");
 
   const messages = [
-    { role: "user", content: "Convert 25°C to Fahrenheit and tell me if that's comfortable weather." },
+    {
+      role: "user",
+      content:
+        "Convert 25°C to Fahrenheit and tell me if that's comfortable weather.",
+    },
   ];
 
   const response = await controller.run(weatherAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
-  console.log(`\nCost: $${response.cost?.toFixed(4) || '0.0000'}`);
+  console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
 
 async function example4_WeatherComparison() {
   console.log("\n=== Example 4: Weather Comparison ===\n");
 
   const messages = [
-    { role: "user", content: "Compare the current weather in London and Paris. Which city is warmer?" },
+    {
+      role: "user",
+      content:
+        "Compare the current weather in London and Paris. Which city is warmer?",
+    },
   ];
 
   const response = await controller.run(weatherAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
-  console.log(`\nCost: $${response.cost?.toFixed(4) || '0.0000'}`);
+  console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
 
 async function example5_WeatherPlanning() {
   console.log("\n=== Example 5: Weather Planning ===\n");
 
   const messages = [
-    { role: "user", content: "I'm planning a trip to Miami next week. Based on current weather patterns, should I pack light summer clothes or prepare for cooler weather?" },
+    {
+      role: "user",
+      content:
+        "I'm planning a trip to Miami next week. Based on current weather patterns, should I pack light summer clothes or prepare for cooler weather?",
+    },
   ];
 
   const response = await controller.run(weatherAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
-  console.log(`\nCost: $${response.cost?.toFixed(4) || '0.0000'}`);
+  console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
 
 async function main() {
@@ -100,7 +131,6 @@ async function main() {
 
     console.log("\n" + "=" * 50);
     console.log("✅ All weather examples completed successfully!");
-
   } catch (error) {
     console.error("❌ Error running examples:", error.message);
     console.log("\nMake sure you have:");

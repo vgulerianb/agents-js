@@ -66,7 +66,7 @@ const {
 
 // serperSearch automatically falls back to Firecrawl if Serper key is missing
 serperSearch({ query: "AI agents 2025" });
-firecrawlScrape({ url: "https://example.com", apiKey: "..." });
+firecrawlScrape({ url: "https://example.com" });
 ```
 
 ### Math Tools
@@ -112,12 +112,13 @@ controller.setApiKey("serper", "new-key");
 const key = controller.getApiKey("serper");
 ```
 
-**API Key Priority** (highest to lowest):
-1. Direct parameter in tool call: `serperSearch({ query: "...", apiKey: "key" })`
-2. AgentController configured keys
-3. Environment variables (`SERPER_API_KEY`, `FIRECRAWL_API_KEY`)
+**API Key Management**:
+1. AgentController configured keys: `controller.setApiKey("serper", "key")`
+2. Environment variables: `SERPER_API_KEY`, `FIRECRAWL_API_KEY`
 
 **Automatic Fallback**: `serperSearch` automatically falls back to Firecrawl if the Serper API key is missing or if the Serper API call fails. This ensures reliable web search functionality even if one service is unavailable.
+
+**Tool Usage**: Tools automatically use configured API keys - no need to pass `apiKey` parameters.
 
 ### Lifecycle Callbacks
 

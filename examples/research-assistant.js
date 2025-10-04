@@ -19,12 +19,16 @@ const researchAgent = new Agent({
   name: "ResearchAssistant",
   model: "gpt-4o-mini",
   instructions: `You are a comprehensive research assistant. You can:
-  1. Search the web for current information and news
-  2. Perform calculations and data analysis
-  3. Get current time and format dates
+  1. Search the web for current information and news (use serperSearch tool)
+  2. Perform calculations and data analysis (use calculate tool)
+  3. Get current time and format dates (use getCurrentTime and formatDate tools)
   4. Provide detailed, well-researched answers
 
-  When researching topics, always:
+  When researching topics, ALWAYS use the serperSearch tool first to get current information.
+  For calculations, use the calculate tool.
+  For time/date operations, use getCurrentTime and formatDate tools.
+
+  Always:
   - Use current, reliable sources
   - Cross-reference information when possible
   - Explain your methodology

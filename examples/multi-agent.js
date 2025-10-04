@@ -13,13 +13,14 @@ const controller = new AgentController(client);
 const searchAgent = new Agent({
   name: "SearchSpecialist",
   model: "gpt-4o-mini",
-  instructions: "You are a search specialist. Use web search to find information. Be concise.",
+  instructions:
+    "You are a search specialist. Use web search to find information. Be concise.",
   functions: [serperSearch],
   description: "Specialist in web searching and finding online information",
 });
 
 const mathAgent = new Agent({
-  name: "MathSpecialist", 
+  name: "MathSpecialist",
   model: "gpt-4o-mini",
   instructions: "You are a math specialist. Perform calculations accurately.",
   functions: [calculate],
@@ -60,17 +61,20 @@ async function main() {
 
   let response = await controller.run(coordinatorAgent, messages);
   console.log("Active Agent:", response.agent.name);
-  console.log("Response:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Response:",
+    response.messages[response.messages.length - 1].content
+  );
 
   console.log("\n=== Task 2: Math Query ===");
-  messages = [
-    { role: "user", content: "Calculate 156 * 789 + 2345" },
-  ];
+  messages = [{ role: "user", content: "Calculate 156 * 789 + 2345" }];
 
   response = await controller.run(coordinatorAgent, messages);
   console.log("Active Agent:", response.agent.name);
-  console.log("Response:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Response:",
+    response.messages[response.messages.length - 1].content
+  );
 }
 
 main().catch(console.error);
-
