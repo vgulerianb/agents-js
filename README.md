@@ -235,18 +235,16 @@ const mathAgent = new Agent({
   description: "Expert at mathematical operations",
 });
 
-function transferToSearch() {
-  return new Result({ agent: searchAgent, value: "Transferring..." });
-}
-
-function transferToMath() {
-  return new Result({ agent: mathAgent, value: "Transferring..." });
-}
-
 const coordinator = new Agent({
   name: "Coordinator",
-  instructions: "Route requests to the appropriate specialist.",
-  functions: [transferToSearch, transferToMath],
+  instructions: `You intelligently route requests to specialized agents based on their expertise.
+
+  AVAILABLE AGENTS:
+  - SearchSpecialist: Expert at finding online information. Use for web searches and research.
+  - MathSpecialist: Expert at mathematical operations. Use for calculations and math problems.
+
+  When you need a specialist, respond with: "TRANSFER_TO: [AgentName]"
+  The system will automatically route to that agent.`,
   subAgents: [searchAgent, mathAgent],
 });
 
