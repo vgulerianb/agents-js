@@ -96,6 +96,7 @@ formatDate({ timestamp: 1234567890000, format: "iso" });
 ```
 
 ### Web Tools
+
 - `serperSearch` - Web search via Serper.dev (with Firecrawl fallback)
 - `firecrawlSearch` - Web search via Firecrawl.dev search API
 - `firecrawlScrape` - Web scraping via Firecrawl.dev
@@ -120,6 +121,7 @@ const key = controller.getApiKey("serper");
 ```
 
 **API Key Management**:
+
 1. AgentController configured keys: `controller.setApiKey("serper", "key")`
 2. Environment variables: `SERPER_API_KEY`, `FIRECRAWL_API_KEY`
 
@@ -397,14 +399,17 @@ new Result({
 See the [examples directory](./examples) for complete working examples:
 
 **Core Features:**
+
 - [Web Search Agent](./examples/web-search-agent.js) - Basic web search with fallback
 - [API Key Management](./examples/api-key-management.js) - Centralized API key configuration
 - [Lifecycle Callbacks](./examples/lifecycle-callbacks.js) - Agent execution hooks
 - [Tool Confirmation](./examples/tool-confirmation.js) - Human-in-the-loop operations
 - [Session Management](./examples/session-management.js) - Persistent conversation state
 - [Multi-Agent System](./examples/multi-agent.js) - Agent coordination
+- [Multi-Agent Context](./examples/multi-agent-context.js) - Context-aware multi-agent conversations
 
 **Practical Applications:**
+
 - [Weather Assistant](./examples/weather-assistant.js) - Weather research and calculations
 - [Research Assistant](./examples/research-assistant.js) - Comprehensive research tasks
 - [Productivity Assistant](./examples/productivity-assistant.js) - Business and productivity tools

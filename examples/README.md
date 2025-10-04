@@ -111,7 +111,23 @@ Features:
 - Agent routing and handoffs
 - Coordinator pattern
 
-### 7. Weather Assistant
+### 7. Multi-Agent Context Demo
+
+Demonstrates multi-agent conversations with persistent context and session management.
+
+```bash
+node examples/multi-agent-context.js
+```
+
+Features:
+
+- Weather conversations across multiple cities
+- Timezone comparisons and calculations
+- Mixed tool usage (weather, time, calculations)
+- Session persistence across interactions
+- Context-aware agent handoffs
+
+### 8. Weather Assistant
 
 Demonstrates weather research, time calculations, and temperature conversions.
 
@@ -126,7 +142,7 @@ Features:
 - Temperature calculations
 - Weather planning and comparisons
 
-### 8. Research Assistant
+### 9. Research Assistant
 
 Shows comprehensive research capabilities combining multiple tools.
 
@@ -142,7 +158,7 @@ Features:
 - Current events analysis
 - Multi-tool research projects
 
-### 9. Productivity Assistant
+### 10. Productivity Assistant
 
 Demonstrates business and productivity use cases.
 
@@ -158,7 +174,7 @@ Features:
 - Time tracking analysis
 - Investment analysis
 
-### 10. Educational Assistant
+### 11. Educational Assistant
 
 Shows educational and learning applications.
 
@@ -174,7 +190,7 @@ Features:
 - Study planning
 - Language learning
 
-### 11. Combined Tools
+### 12. Combined Tools
 
 Demonstrates complex scenarios using multiple tools together.
 

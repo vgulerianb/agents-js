@@ -1,7 +1,12 @@
 require("dotenv").config();
 const OpenAI = require("openai");
 const { Agent, AgentController } = require("../src/index");
-const { serperSearch, getCurrentTime, calculate } = require("../src/tools");
+const {
+  serperSearch,
+  getCurrentTime,
+  calculate,
+  firecrawlSearch,
+} = require("../src/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -23,14 +28,14 @@ const weatherAgent = new Agent({
   For calculations, use calculate tool.
 
   Always provide accurate, up-to-date information and explain your calculations clearly.`,
-  functions: [serperSearch, getCurrentTime, calculate],
+  functions: [firecrawlSearch, getCurrentTime, calculate],
 });
 
 async function example1_CurrentWeather() {
   console.log("=== Example 1: Current Weather in New York ===\n");
 
   const messages = [
-    { role: "user", content: "What's the current weather in Sarkaghat?" },
+    { role: "user", content: "What's the current weather in Bangalore?" },
   ];
 
   const response = await controller.run(weatherAgent, messages);

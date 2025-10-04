@@ -58,11 +58,14 @@ function firecrawlSearch({ query, context_variables }) {
    * @param {string} query - The search query
    * @description Search the web using Firecrawl.dev v2 search API
    */
-  const key = context_variables?._controller?.getApiKey("firecrawl") || process.env.FIRECRAWL_API_KEY;
+  const key =
+    context_variables?._controller?.getApiKey("firecrawl") ||
+    process.env.FIRECRAWL_API_KEY;
 
   if (!key) {
     return new Result({
-      value: "Error: Firecrawl API key not provided. Set FIRECRAWL_API_KEY environment variable or configure key in AgentController.",
+      value:
+        "Error: Firecrawl API key not provided. Set FIRECRAWL_API_KEY environment variable or configure key in AgentController.",
     });
   }
 

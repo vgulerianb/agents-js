@@ -64,7 +64,10 @@ function serperSearch({ query, context_variables }) {
         try {
           // Import firecrawlSearch dynamically to avoid circular dependency
           const { firecrawlSearch } = require("./firecrawl");
-          const fallbackResults = await firecrawlSearch({ query, context_variables });
+          const fallbackResults = await firecrawlSearch({
+            query,
+            context_variables,
+          });
           return fallbackResults;
         } catch (fallbackError) {
           return new Result({
@@ -78,6 +81,5 @@ function serperSearch({ query, context_variables }) {
       });
     });
 }
-
 
 module.exports = { serperSearch };
