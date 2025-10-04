@@ -94,9 +94,9 @@ class Response {
   /**
    * @param {ResponseConfig} config - Response configuration
    */
-  constructor({ 
-    messages = [], 
-    agent = null, 
+  constructor({
+    messages = [],
+    agent = null,
     contextVariables = {},
     tokenUsage = null,
     cost = null,
@@ -123,7 +123,8 @@ class Session {
    * @param {SessionConfig} config - Session configuration
    */
   constructor({ id = null, storage = null } = {}) {
-    this.id = id || `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    this.id =
+      id || `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     this.storage = storage || new MemoryStorage();
     this.data = {};
   }
