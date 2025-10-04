@@ -1,10 +1,52 @@
-const { Agent, Result, Response } = require("./types");
+const { Agent, Result, Response, Session, MemoryStorage, ToolConfirmation } = require("./types");
 const { debugPrint, mergeChunk, functionToJson } = require("./utils");
 const CTX_VARS_NAME = "context_variables";
 
+const TOKEN_COSTS = {
+  "gpt-4": { input: 0.03, output: 0.06 },
+  "gpt-4-turbo": { input: 0.01, output: 0.03 },
+  "gpt-4o": { input: 0.005, output: 0.015 },
+  "gpt-4o-mini": { input: 0.00015, output: 0.0006 },
+  "gpt-3.5-turbo": { input: 0.0005, output: 0.0015 },
+};
+
 class AgentController {
-  constructor(client = null) {
+  constructor(client = null, options = {}) {
     this.client = client;
+    this.confirmationHandler = options.confirmationHandler || null;
+    this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+  }
+
+  calculateCost(model, inputTokens, outputTokens) {
+    const costs = TOKEN_COSTS[model] || TOKEN_COSTS["gpt-4o-mini"];
+    const inputCost = (inputTokens / 1000) * costs.input;
+    const outputCost = (outputTokens / 1000) * costs.output;
+    return inputCost + outputCost;
+  }
+
+  updateTokenUsage(model, usage) {
+    const cost = this.calculateCost(
+      model,
+      usage.prompt_tokens || 0,
+      usage.completion_tokens || 0
+    );
+    this.tokenUsage.totalInputTokens += usage.prompt_tokens || 0;
+    this.tokenUsage.totalOutputTokens += usage.completion_tokens || 0;
+    this.tokenUsage.totalCost += cost;
+    return {
+      inputTokens: usage.prompt_tokens || 0,
+      outputTokens: usage.completion_tokens || 0,
+      totalTokens: usage.total_tokens || 0,
+      cost: cost,
+    };
+  }
+
+  resetTokenUsage() {
+    this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+  }
+
+  getTokenUsage() {
+    return { ...this.tokenUsage };
   }
 
   async getChatCompletion(
@@ -32,8 +74,13 @@ class AgentController {
 
     debugPrint(debug, "Getting chat completion for...:", messages);
 
-    const tools = agent.functions.map((f) => functionToJson(f));
-    // Hide context_variables from model
+    const tools = agent.functions.map((f) => {
+      if (f instanceof ToolConfirmation) {
+        return functionToJson(f.tool);
+      }
+      return functionToJson(f);
+    });
+    
     tools.forEach((tool) => {
       const params = tool.function.parameters;
       delete params.properties[CTX_VARS_NAME];
@@ -53,7 +100,28 @@ class AgentController {
       createParams.parallel_tool_calls = agent.parallelToolCalls;
     }
 
-    return this.client.chat.completions.create(createParams);
+    if (agent.beforeModel) {
+      const beforeResult = await agent.beforeModel({ agent, messages, contextVariables: ctx });
+      if (beforeResult) {
+        return beforeResult;
+      }
+    }
+
+    const completion = await this.client.chat.completions.create(createParams);
+
+    if (agent.afterModel && !stream) {
+      const afterResult = await agent.afterModel({ 
+        agent, 
+        messages, 
+        response: completion,
+        contextVariables: ctx 
+      });
+      if (afterResult) {
+        return afterResult;
+      }
+    }
+
+    return completion;
   }
 
   handleFunctionResult(result, debug) {
@@ -77,8 +145,15 @@ class AgentController {
     }
   }
 
-  async handleToolCalls(toolCalls, functions, contextVariables, debug) {
-    const functionMap = Object.fromEntries(functions.map((f) => [f.name, f]));
+  async handleToolCalls(toolCalls, functions, contextVariables, debug, agent) {
+    const functionMap = {};
+    functions.forEach((f) => {
+      if (f instanceof ToolConfirmation) {
+        functionMap[f.tool.name] = f;
+      } else {
+        functionMap[f.name] = f;
+      }
+    });
 
     const partialResponse = new Response({
       messages: [],
@@ -100,17 +175,54 @@ class AgentController {
       }
 
       const args = JSON.parse(toolCall.function.arguments);
-      debugPrint(debug, `Processing tool call: ${name} with arguments ${args}`);
+      debugPrint(debug, `Processing tool call: ${name} with arguments`, args);
 
-      const func = functionMap[name];
-      // Check if function expects context_variables
-      const funcString = func.toString();
+      let funcToCall = functionMap[name];
+      let requiresConfirmation = false;
+
+      if (funcToCall instanceof ToolConfirmation) {
+        requiresConfirmation = true;
+        const confirmMessage = funcToCall.message || `Confirm execution of ${name}?`;
+        
+        if (!funcToCall.autoConfirm && this.confirmationHandler) {
+          const confirmed = await this.confirmationHandler(name, args, confirmMessage);
+          if (!confirmed) {
+            partialResponse.messages.push({
+              role: "tool",
+              tool_call_id: toolCall.id,
+              tool_name: name,
+              content: `Tool execution cancelled by user.`,
+            });
+            continue;
+          }
+        }
+        funcToCall = funcToCall.tool;
+      }
+
+      if (agent?.beforeTool) {
+        const beforeResult = await agent.beforeTool(name, args, contextVariables);
+        if (beforeResult === false) {
+          partialResponse.messages.push({
+            role: "tool",
+            tool_call_id: toolCall.id,
+            tool_name: name,
+            content: `Tool execution prevented by beforeTool callback.`,
+          });
+          continue;
+        }
+      }
+
+      const funcString = funcToCall.toString();
       if (funcString.includes(CTX_VARS_NAME)) {
         args[CTX_VARS_NAME] = contextVariables;
       }
 
-      const rawResult = await func(args);
+      const rawResult = await funcToCall(args);
       const result = this.handleFunctionResult(rawResult, debug);
+
+      if (agent?.afterTool) {
+        await agent.afterTool(name, args, result, contextVariables);
+      }
 
       partialResponse.messages.push({
         role: "tool",
@@ -213,7 +325,8 @@ class AgentController {
         toolCalls,
         activeAgent.functions,
         ctx,
-        debug
+        debug,
+        activeAgent
       );
 
       history.push(...partialResponse.messages);
@@ -229,6 +342,7 @@ class AgentController {
         messages: history.slice(initLen),
         agent: activeAgent,
         contextVariables: ctx,
+        tokenUsage: this.getTokenUsage(),
       }),
     };
   }
@@ -271,6 +385,11 @@ class AgentController {
       );
 
       const message = completion.choices[0].message;
+      
+      if (completion.usage) {
+        this.updateTokenUsage(modelOverride || activeAgent.model, completion.usage);
+      }
+
       debugPrint(debug, "Received completion:", message);
       message.sender = activeAgent.name;
       history.push(JSON.parse(JSON.stringify(message)));
@@ -284,7 +403,8 @@ class AgentController {
         message.tool_calls,
         activeAgent.functions,
         ctx,
-        debug
+        debug,
+        activeAgent
       );
 
       history.push(...partialResponse.messages);
@@ -295,12 +415,16 @@ class AgentController {
       }
     }
 
+    const tokenUsage = this.getTokenUsage();
+
     return new Response({
       messages: history.slice(initLen),
       agent: activeAgent,
       contextVariables: ctx,
+      tokenUsage: tokenUsage,
+      cost: tokenUsage.totalCost,
     });
   }
 }
 
-module.exports = { Agent, Result, Response, AgentController };
+module.exports = { Agent, Result, Response, Session, MemoryStorage, ToolConfirmation, AgentController };

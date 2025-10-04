@@ -1,6 +1,6 @@
 {
   "name": "agents-js",
-  "version": "0.0.4",
+  "version": "0.1.0",
   "description": "A versatile JavaScript library for designing and managing intelligent agents capable of interacting with AI-driven chat models, leveraging OpenAI's GPT for dynamic conversations and task automation.",
   "main": "src/index.js",
   "repository": {
@@ -15,7 +15,13 @@
     "AI",
     "swarm",
     "openai",
-    "multi-agents"
+    "multi-agents",
+    "llm",
+    "chatbot",
+    "ai-agents",
+    "tools",
+    "serper",
+    "firecrawl"
   ],
   "author": "Vikrant Guleria",
   "license": "MIT",
