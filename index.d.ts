@@ -262,6 +262,10 @@ declare module "agents-js/tools" {
     url: string;
   }): Promise<Result>;
 
+  export function firecrawlSearch(params: {
+    query: string;
+  }): Promise<Result>;
+
   export function firecrawlCrawl(params: {
     url: string;
     limit?: number;

@@ -66,6 +66,7 @@ const {
 
 // serperSearch automatically falls back to Firecrawl if Serper key is missing
 serperSearch({ query: "AI agents 2025" });
+firecrawlSearch({ query: "latest news" });
 firecrawlScrape({ url: "https://example.com" });
 ```
 
@@ -93,6 +94,12 @@ getCurrentTime({ timezone: "America/New_York" });
 getTimestamp();
 formatDate({ timestamp: 1234567890000, format: "iso" });
 ```
+
+### Web Tools
+- `serperSearch` - Web search via Serper.dev (with Firecrawl fallback)
+- `firecrawlSearch` - Web search via Firecrawl.dev search API
+- `firecrawlScrape` - Web scraping via Firecrawl.dev
+- `firecrawlCrawl` - Website crawling
 
 ## Advanced Features
 

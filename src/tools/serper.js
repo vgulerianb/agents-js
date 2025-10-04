@@ -59,17 +59,16 @@ function serperSearch({ query, context_variables }) {
       return new Result({ value: results.join("\n") });
     })
     .catch(async (error) => {
-      // Fallback to Firecrawl if Serper fails
+      // Fallback to Firecrawl search if Serper fails
       if (firecrawlKey) {
         try {
-          const fallbackResults = await fallbackToFirecrawl(
-            query,
-            firecrawlKey
-          );
+          // Import firecrawlSearch dynamically to avoid circular dependency
+          const { firecrawlSearch } = require("./firecrawl");
+          const fallbackResults = await firecrawlSearch({ query, context_variables });
           return fallbackResults;
         } catch (fallbackError) {
           return new Result({
-            value: `Serper search failed: ${error.message}. Firecrawl fallback also failed: ${fallbackError.message}`,
+            value: `Serper search failed: ${error.message}. Firecrawl search fallback also failed: ${fallbackError.message}`,
           });
         }
       }
@@ -80,82 +79,5 @@ function serperSearch({ query, context_variables }) {
     });
 }
 
-async function fallbackToFirecrawl(query, firecrawlKey) {
-  // Use Firecrawl to search by scraping Google or similar search results
-  // For demo purposes, we'll search for the query on a search engine and scrape results
-  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(
-    query
-  )}`;
-
-  return fetch("https://api.firecrawl.dev/v2/scrape", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${firecrawlKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      url: searchUrl,
-      formats: ["markdown"],
-    }),
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      if (data.success && data.data?.markdown) {
-        const content = data.data.markdown;
-
-        // Extract search results from the scraped Google page
-        const results = [];
-
-        // Look for search result snippets in the markdown
-        const lines = content.split("\n");
-        let currentResult = null;
-
-        for (const line of lines) {
-          if (line.includes("**") && line.length < 100) {
-            // This might be a title
-            if (currentResult) {
-              results.push(currentResult);
-            }
-            currentResult = { title: line.replace(/\*\*/g, ""), snippet: "" };
-          } else if (
-            currentResult &&
-            line.trim() &&
-            !line.startsWith("[") &&
-            !line.startsWith("http")
-          ) {
-            // This might be a snippet
-            currentResult.snippet = line.trim();
-          }
-        }
-
-        if (currentResult) {
-          results.push(currentResult);
-        }
-
-        if (results.length > 0) {
-          const formattedResults = results.slice(0, 5).map((result, idx) => {
-            return `${idx + 1}. ${result.title}\n   ${result.snippet}`;
-          });
-
-          return new Result({
-            value: `Web search results (via Firecrawl):\n\n${formattedResults.join(
-              "\n\n"
-            )}`,
-          });
-        }
-      }
-
-      return new Result({
-        value: `Firecrawl fallback failed: ${
-          data.error || "No content extracted"
-        }`,
-      });
-    })
-    .catch((error) => {
-      return new Result({
-        value: `Firecrawl fallback error: ${error.message}`,
-      });
-    });
-}
 
 module.exports = { serperSearch };

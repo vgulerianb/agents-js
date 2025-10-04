@@ -30,7 +30,7 @@ async function example1_CurrentWeather() {
   console.log("=== Example 1: Current Weather in New York ===\n");
 
   const messages = [
-    { role: "user", content: "What's the current weather in New York City?" },
+    { role: "user", content: "What's the current weather in Sarkaghat?" },
   ];
 
   const response = await controller.run(weatherAgent, messages);
