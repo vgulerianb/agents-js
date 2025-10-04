@@ -74,34 +74,9 @@ function firecrawlCrawl({ url, apiKey, limit = 10, context_variables }) {
     });
   }
 
-  return fetch("https://api.firecrawl.dev/v2/crawl", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      url: url,
-      limit: limit,
-      formats: ["markdown"],
-    }),
-  })
-    .then((res) => res.json())
-    .then((data) => {
-      if (data.success) {
-        return new Result({
-          value: `Crawl job started for ${url}. Job ID: ${data.jobId}. Check status with this ID.`,
-        });
-      }
-      return new Result({
-        value: `Failed to start crawl: ${data.error || "Unknown error"}`,
-      });
-    })
-    .catch((error) => {
-      return new Result({
-        value: `Error starting crawl: ${error.message}`,
-      });
-    });
+  return new Result({
+    value: `Crawl functionality for ${url} is currently experimental. Please use firecrawlScrape for individual pages instead.`,
+  });
 }
 
 module.exports = { firecrawlScrape, firecrawlCrawl };
