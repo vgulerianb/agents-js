@@ -10,7 +10,20 @@ const TOKEN_COSTS = {
   "gpt-3.5-turbo": { input: 0.0005, output: 0.0015 },
 };
 
+/**
+ * @typedef {Object} AgentControllerOptions
+ * @property {Function} [confirmationHandler] - Handler for tool confirmation prompts
+ * @property {Object<string, string>} [apiKeys] - API keys for external services
+ */
+
+/**
+ * Controller class for managing agent execution and interactions
+ */
 class AgentController {
+  /**
+   * @param {any} client - OpenAI client instance
+   * @param {AgentControllerOptions} [options={}] - Controller options
+   */
   constructor(client = null, options = {}) {
     this.client = client;
     this.confirmationHandler = options.confirmationHandler || null;
@@ -18,14 +31,31 @@ class AgentController {
     this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
   }
 
+  /**
+   * Set an API key for an external service
+   * @param {string} service - Service name (e.g., "serper", "firecrawl")
+   * @param {string} key - API key
+   */
   setApiKey(service, key) {
     this.apiKeys[service] = key;
   }
 
+  /**
+   * Get an API key for an external service
+   * @param {string} service - Service name
+   * @returns {string|undefined} API key or undefined if not found
+   */
   getApiKey(service) {
     return this.apiKeys[service] || process.env[`${service.toUpperCase()}_API_KEY`];
   }
 
+  /**
+   * Calculate cost for token usage
+   * @param {string} model - Model name
+   * @param {number} inputTokens - Input token count
+   * @param {number} outputTokens - Output token count
+   * @returns {number} Cost in USD
+   */
   calculateCost(model, inputTokens, outputTokens) {
     const costs = TOKEN_COSTS[model] || TOKEN_COSTS["gpt-4o-mini"];
     const inputCost = (inputTokens / 1000) * costs.input;
@@ -33,6 +63,12 @@ class AgentController {
     return inputCost + outputCost;
   }
 
+  /**
+   * Update token usage statistics
+   * @param {string} model - Model name
+   * @param {Object} usage - Usage object from API response
+   * @returns {Object} Token usage details
+   */
   updateTokenUsage(model, usage) {
     const cost = this.calculateCost(
       model,
@@ -50,10 +86,17 @@ class AgentController {
     };
   }
 
+  /**
+   * Reset token usage counters
+   */
   resetTokenUsage() {
     this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
   }
 
+  /**
+   * Get current token usage statistics
+   * @returns {Object} Token usage details
+   */
   getTokenUsage() {
     return { ...this.tokenUsage };
   }
@@ -360,6 +403,18 @@ class AgentController {
     };
   }
 
+  /**
+   * Run an agent with the provided messages
+   * @param {Agent} agent - Agent to run
+   * @param {Array<Object>} messages - Message history
+   * @param {Object} [contextVariables={}] - Context variables
+   * @param {string|null} [modelOverride=null] - Override agent's model
+   * @param {boolean} [stream=false] - Enable streaming
+   * @param {boolean} [debug=false] - Enable debug logging
+   * @param {number} [maxTurns=Infinity] - Maximum conversation turns
+   * @param {boolean} [executeTools=true] - Execute tool calls
+   * @returns {Promise<Response>|AsyncGenerator} Response or stream
+   */
   async run(
     agent,
     messages,
