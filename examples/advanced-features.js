@@ -1,6 +1,12 @@
 require("dotenv").config();
 const OpenAI = require("openai");
-const { Agent, AgentController, Result, Session, ToolConfirmation } = require("../src/index");
+const {
+  Agent,
+  AgentController,
+  Result,
+  Session,
+  ToolConfirmation,
+} = require("../src/index");
 const { serperSearch, calculate } = require("../src/tools");
 
 const client = new OpenAI({
@@ -38,7 +44,7 @@ const confirmationHandler = async (toolName, args, message) => {
   console.log(`\n⚠️  Confirmation Required: ${message}`);
   console.log(`Tool: ${toolName}`);
   console.log(`Arguments:`, args);
-  
+
   // In a real application, you would prompt the user
   // For this example, we'll auto-approve
   console.log("✅ Auto-approved for demo purposes");
@@ -79,8 +85,18 @@ const agent = new Agent({
   },
 
   afterModel: async ({ response }) => {
-    if (response && response.choices && response.choices[0] && response.choices[0].message && response.choices[0].message.content) {
-      console.log("✅ Model responded with", response.choices[0].message.content.length, "characters");
+    if (
+      response &&
+      response.choices &&
+      response.choices[0] &&
+      response.choices[0].message &&
+      response.choices[0].message.content
+    ) {
+      console.log(
+        "✅ Model responded with",
+        response.choices[0].message.content.length,
+        "characters"
+      );
     } else {
       console.log("✅ Model responded (content length not available)");
     }
@@ -110,39 +126,56 @@ async function runExample() {
   };
 
   const messages = [
-    { role: "user", content: "Remember that I prefer dark mode and I'm interested in AI topics" },
+    {
+      role: "user",
+      content:
+        "Remember that I prefer dark mode and I'm interested in AI topics",
+    },
   ];
 
   try {
     console.log("=== Setting User Preferences ===");
     const response1 = await controller.run(agent, messages, contextVariables);
-    console.log("🤖 Assistant:", response1.messages[response1.messages.length - 1].content);
+    console.log(
+      "🤖 Assistant:",
+      response1.messages[response1.messages.length - 1].content
+    );
     console.log(`💰 Cost: $${response1.cost.toFixed(4)}\n`);
 
     // Follow-up with email request
     const followUpMessages = [
       ...messages,
       ...response1.messages,
-      { role: "user", content: "Send me an email about the latest AI news to demo@example.com" },
+      {
+        role: "user",
+        content:
+          "Send me an email about the latest AI news to demo@example.com",
+      },
     ];
 
     console.log("=== Email with Confirmation ===");
-    const response2 = await controller.run(agent, followUpMessages, contextVariables);
-    console.log("🤖 Assistant:", response2.messages[response2.messages.length - 1].content);
+    const response2 = await controller.run(
+      agent,
+      followUpMessages,
+      contextVariables
+    );
+    console.log(
+      "🤖 Assistant:",
+      response2.messages[response2.messages.length - 1].content
+    );
     console.log(`💰 Cost: $${response2.cost.toFixed(4)}\n`);
 
     // Show session data
     console.log("=== Session Data ===");
     console.log("User name:", await session.get("user_name"));
     console.log("Conversation count:", await session.get("conversation_count"));
-    
+
     // Show token usage
     console.log("\n=== Token Usage ===");
     const tokenUsage = controller.getTokenUsage();
     console.log("Total input tokens:", tokenUsage.totalInputTokens);
     console.log("Total output tokens:", tokenUsage.totalOutputTokens);
     console.log("Total cost: $", tokenUsage.totalCost.toFixed(4));
-
   } catch (error) {
     console.error("❌ Error:", error.message);
     console.log("\nMake sure you have:");

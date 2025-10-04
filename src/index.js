@@ -210,7 +210,16 @@ class AgentController {
 
     debugPrint(debug, "Getting chat completion for...:", messages);
 
-    const tools = agent.functions.map((f) => {
+    // Remove duplicate functions before creating tools
+    const uniqueFunctions = agent.functions.filter((f, index, arr) => {
+      const name = f instanceof ToolConfirmation ? f.tool.name : f.name;
+      return arr.findIndex(func => {
+        const funcName = func instanceof ToolConfirmation ? func.tool.name : func.name;
+        return funcName === name;
+      }) === index;
+    });
+    
+    const tools = uniqueFunctions.map((f) => {
       if (f instanceof ToolConfirmation) {
         return functionToJson(f.tool);
       }
@@ -228,9 +237,14 @@ class AgentController {
       model: modelOverride || agent.model,
       messages,
       tools: tools.length ? tools : undefined,
-      tool_choice: agent.toolChoice,
+      tool_choice: tools.length ? (agent.toolChoice || "auto") : undefined,
       stream,
     };
+
+    // Debug logging for toolChoice issue
+    if (debug && createParams.tool_choice) {
+      console.log("Debug - tool_choice:", createParams.tool_choice, "type:", typeof createParams.tool_choice);
+    }
 
     if (tools.length) {
       createParams.parallel_tool_calls = agent.parallelToolCalls;
@@ -287,7 +301,16 @@ class AgentController {
 
   async handleToolCalls(toolCalls, functions, contextVariables, debug, agent) {
     const functionMap = {};
-    functions.forEach((f) => {
+    // Remove duplicate functions by name to prevent issues
+    const uniqueFunctions = functions.filter((f, index, arr) => {
+      const name = f instanceof ToolConfirmation ? f.tool.name : f.name;
+      return arr.findIndex(func => {
+        const funcName = func instanceof ToolConfirmation ? func.tool.name : func.name;
+        return funcName === name;
+      }) === index;
+    });
+    
+    uniqueFunctions.forEach((f) => {
       if (f instanceof ToolConfirmation) {
         functionMap[f.tool.name] = f;
       } else {
@@ -420,7 +443,10 @@ class AgentController {
     // Register the agent with this controller
     this.registerAgent(agent);
 
-    agent.functions = [this.transferToAgent, ...agent.functions];
+    // Add transferToAgent function to agent's functions if not already present
+    if (!agent.functions.some(f => f.name === 'transferToAgent')) {
+      agent.functions = [this.transferToAgent, ...agent.functions];
+    }
     agent.instructions =
       agent.instructions +
       `\n\nYou MUST use the transferToAgent function if you need to transfer to a different agent. Available agents: ${Array.from(
@@ -464,7 +490,7 @@ class AgentController {
 
       yield { delim: "start" };
       for await (const chunk of completion) {
-        const delta = JSON.parse(chunk.choices[0].delta.toJSON());
+        const delta = chunk.choices[0].delta;
         if (delta.role === "assistant") {
           delta.sender = activeAgent.name;
         }
@@ -548,7 +574,10 @@ class AgentController {
     // Register the agent with this controller
     this.registerAgent(agent);
 
-    agent.functions = [this.transferToAgent, ...agent.functions];
+    // Add transferToAgent function to agent's functions if not already present
+    if (!agent.functions.some(f => f.name === 'transferToAgent')) {
+      agent.functions = [this.transferToAgent, ...agent.functions];
+    }
     agent.instructions =
       agent.instructions +
       `\n\nYou MUST use the transferToAgent function if you need to transfer to a different agent. Available agents: ${Array.from(
