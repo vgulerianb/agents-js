@@ -1,168 +1,381 @@
 # agents-js
 
-`agents-js` is a JavaScript package designed to facilitate interaction with chat models, such as OpenAI's GPT models. It provides a structured way to define agents with specific instructions and functions, and it handles tool calls and context variables efficiently.
+A powerful and flexible JavaScript library for building intelligent AI agents with OpenAI's GPT models. Features include multi-agent orchestration, pre-built tools, lifecycle callbacks, session management, token tracking, and human-in-the-loop confirmations.
+
+## ✨ Features
+
+- 🤖 **Multi-Agent Orchestration** - Coordinate multiple specialized agents
+- 🛠️ **Pre-built Tools** - Web search, scraping, calculator, datetime, and more
+- 🔄 **Lifecycle Callbacks** - Hook into agent execution flow
+- 💾 **Session Management** - Persist conversation state
+- 💰 **Token Tracking** - Monitor usage and costs
+- ✋ **Human-in-the-Loop** - Confirm dangerous operations
+- 📝 **TypeScript Support** - Full type definitions included
+- 🌊 **Streaming** - Real-time response streaming
 
 ## Installation
-
-To install `agents-js`, you can use npm:
 
 ```bash
 npm install agents-js
 ```
 
-## Usage
-
-The primary classes provided by the `agents-js` package are `Agent`, `AgentController`, `Result`, and `Response`. Here, we'll walk through some basic usage examples.
-
-### Example 1: Creating an Agent
-
-```javascript
-const { Agent } = require("agents-js");
-
-// Define a simple agent with a name and instruction
-const myAgent = new Agent({
-  name: "MyAssistant",
-  instructions: "You are a friendly assistant.",
-  model: "gpt-4",
-});
-
-console.log(myAgent);
-```
-
-### Example 2: Initializing OpenAI Client and Using AgentController
-
-Before using the `AgentController` class to interact with chat models, you need to initialize the OpenAI client with your API key.
+## Quick Start
 
 ```javascript
 const OpenAI = require("openai");
-const { AgentController, Agent } = require("agents-js");
+const { Agent, AgentController } = require("agents-js");
+const { serperSearch } = require("agents-js/tools");
 
-// Initialize OpenAI client
-const client = new OpenAI({
-  apiKey: "sk-thekey", // Replace 'sk-thekey' with your actual API key
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const controller = new AgentController(client);
+
+const agent = new Agent({
+  name: "SearchAssistant",
+  model: "gpt-4o-mini",
+  instructions: "You are a helpful assistant with web search capabilities.",
+  functions: [serperSearch],
 });
 
-// Use the initialized client to create a AgentController instance
-const agentController = new AgentController(client);
+const messages = [{ role: "user", content: "What's new in AI?" }];
+const response = await controller.run(agent, messages);
 
-// Create an agent
+console.log(response.messages[response.messages.length - 1].content);
+console.log(`Cost: $${response.cost.toFixed(4)}`);
+```
+
+## Pre-built Tools
+
+### Web Tools
+
+```javascript
+const { serperSearch, firecrawlScrape, firecrawlCrawl } = require("agents-js/tools");
+
+serperSearch({ query: "AI agents 2025", apiKey: "..." });
+firecrawlScrape({ url: "https://example.com", apiKey: "..." });
+```
+
+### Math Tools
+
+```javascript
+const { calculate, add, subtract, multiply, divide } = require("agents-js/tools");
+
+calculate({ expression: "25 * 48 + 100" });
+add({ a: 5, b: 10 });
+```
+
+### DateTime Tools
+
+```javascript
+const { getCurrentTime, getTimestamp, formatDate } = require("agents-js/tools");
+
+getCurrentTime({ timezone: "America/New_York" });
+getTimestamp();
+formatDate({ timestamp: 1234567890000, format: "iso" });
+```
+
+## Advanced Features
+
+### Lifecycle Callbacks
+
+Hook into the agent execution flow:
+
+```javascript
 const agent = new Agent({
   name: "Assistant",
-  instructions: "You are a helpful assistant.",
-  model: "gpt-4",
+  instructions: "You are helpful.",
+  functions: [myTool],
+  
+  beforeModel: async ({ messages, contextVariables }) => {
+    console.log("About to call model");
+  },
+  
+  afterModel: async ({ response }) => {
+    console.log("Model responded");
+  },
+  
+  beforeTool: async (toolName, args, context) => {
+    console.log(`Executing ${toolName}`);
+    return true;
+  },
+  
+  afterTool: async (toolName, args, result, context) => {
+    console.log(`${toolName} completed`);
+  },
 });
-
-// Define a message history
-const messages = [{ role: "user", content: "Hello, can you help me?" }];
-
-// Fetch a chat completion
-(async () => {
-  const response = await agentController.run(agent, messages);
-  console.log(response);
-})();
 ```
 
-> If you want to use TuneStudio you can pass base url to the client like this:
->
-> ```javascript
-> const client = new OpenAI({
->   apiKey: "sk-tune-key",
->   baseURL: "https://proxy.tune.app",
-> });
-> ```
+### Session Management
 
-````
-
-### Example 3: Handling Tool Calls
-
-You can define functions that the agent can call during its operation.
+Persist conversation state across turns:
 
 ```javascript
-const { AgentController, Agent, Result } = require("agents-js");
+const { Session } = require("agents-js");
 
-// Define a simple function that the agent can use
-function add({ a, b }) {
-  /**
-   * @param {number} a - First number
-   * @param {number} b - Second number
-   * @description Adds two numbers
-   */
-  return new Result({ value: `${a + b}` });
+const session = new Session();
+
+await session.set("user_name", "Alice");
+await session.set("conversation_history", messages);
+
+const name = await session.get("user_name");
+const history = await session.get("conversation_history");
+```
+
+### Tool Confirmation (Human-in-the-Loop)
+
+Require user confirmation for dangerous operations:
+
+```javascript
+const { ToolConfirmation } = require("agents-js");
+
+function deleteFile({ filename }) {
+  return new Result({ value: `Deleted ${filename}` });
 }
 
-// Initialize OpenAI client
-const client = new OpenAI({
-  apiKey: "sk-thekey", // Replace 'sk-thekey' with your actual API key
-});
+const confirmationHandler = async (toolName, args, message) => {
+  console.log(message);
+  return true;
+};
 
-// Use the initialized client to create a AgentController instance
-const agentController = new AgentController(client);
+const controller = new AgentController(client, { confirmationHandler });
 
-// Create an agent with the function
 const agent = new Agent({
-  name: "Calculator",
-  instructions: "You can perform addition using the add function.",
-  model: "gpt-4",
-  functions: [add],
+  functions: [
+    new ToolConfirmation({
+      tool: deleteFile,
+      message: "⚠️ Confirm file deletion?",
+    }),
+  ],
 });
+```
 
-// Define a message history
-const messages = [{ role: "user", content: "What is 2 + 3?" }];
+### Token Usage Tracking
 
-// Fetch a chat completion
-(async () => {
-  const response = await agentController.run(agent, messages);
-  console.log(response);
-})();
-````
-
-### Example 4: Using Context Variables
-
-Context variables allow the agent to maintain state across interactions.
+Monitor costs and token usage:
 
 ```javascript
-const { AgentController, Agent, Result } = require("agents-js");
+const response = await controller.run(agent, messages);
 
-// Define a function using context variables
-function greet({ name }) {
+console.log(`Input tokens: ${response.tokenUsage.totalInputTokens}`);
+console.log(`Output tokens: ${response.tokenUsage.totalOutputTokens}`);
+console.log(`Total cost: $${response.cost.toFixed(4)}`);
+
+controller.resetTokenUsage();
+```
+
+### Multi-Agent Systems
+
+Create specialized agents that work together:
+
+```javascript
+const searchAgent = new Agent({
+  name: "SearchSpecialist",
+  instructions: "You specialize in web search.",
+  functions: [serperSearch],
+  description: "Expert at finding online information",
+});
+
+const mathAgent = new Agent({
+  name: "MathSpecialist",
+  instructions: "You specialize in calculations.",
+  functions: [calculate],
+  description: "Expert at mathematical operations",
+});
+
+function transferToSearch() {
+  return new Result({ agent: searchAgent, value: "Transferring..." });
+}
+
+function transferToMath() {
+  return new Result({ agent: mathAgent, value: "Transferring..." });
+}
+
+const coordinator = new Agent({
+  name: "Coordinator",
+  instructions: "Route requests to the appropriate specialist.",
+  functions: [transferToSearch, transferToMath],
+  subAgents: [searchAgent, mathAgent],
+});
+
+const response = await controller.run(coordinator, messages);
+console.log("Active agent:", response.agent.name);
+```
+
+### Streaming Responses
+
+Stream responses in real-time:
+
+```javascript
+const stream = await controller.run(agent, messages, {}, null, true);
+
+for await (const chunk of stream) {
+  if (chunk.delim === "start") {
+    console.log("Starting stream...");
+  } else if (chunk.delim === "end") {
+    console.log("\nStream ended.");
+  } else if (chunk.content) {
+    process.stdout.write(chunk.content);
+  } else if (chunk.response) {
+    console.log("\nFinal response:", chunk.response);
+  }
+}
+```
+
+### Context Variables
+
+Pass dynamic context to your agents:
+
+```javascript
+const contextVariables = {
+  userId: "123",
+  userName: "Alice",
+  preferences: { theme: "dark" },
+};
+
+const response = await controller.run(agent, messages, contextVariables);
+```
+
+Functions can access context variables:
+
+```javascript
+function personalizedGreeting({ context_variables }) {
   /**
-   * @param {string} name - Name of the person to greet
-   * @description Greets a person by name
+   * @description Greet user with their name
    */
+  const name = context_variables.userName || "there";
   return new Result({ value: `Hello, ${name}!` });
 }
-
-// Initialize OpenAI client
-const client = new OpenAI({
-  apiKey: "sk-thekey", // Replace 'sk-thekey' with your actual API key
-});
-
-// Use the initialized client to create a AgentController instance
-const agentController = new AgentController(client);
-
-// Create an agent with the function
-const agent = new Agent({
-  name: "Greeter",
-  instructions: "You can greet people using the greet function.",
-  model: "gpt-4",
-  functions: [greet],
-});
-
-// Define a message history and context variables
-const messages = [{ role: "user", content: "Greet John for me." }];
-const contextVariables = { name: "John" };
-
-// Fetch a chat completion
-(async () => {
-  const response = await agentController.run(agent, messages, contextVariables);
-  console.log(response);
-})();
 ```
 
-## Conclusion
+## Custom Tools
 
-`agents-js` provides a flexible framework for building conversational applications that can leverage external functions and maintain context across interactions. By defining agents and their capabilities, you can create powerful and dynamic chat applications.
+Create custom tools with JSDoc annotations:
+
+```javascript
+const { Result } = require("agents-js");
+
+function fetchWeather({ city }) {
+  /**
+   * @param {string} city - City name to get weather for
+   * @description Get current weather for a city
+   */
+  
+  const temp = Math.floor(Math.random() * 30) + 10;
+  return new Result({ 
+    value: `The temperature in ${city} is ${temp}°C` 
+  });
+}
+
+const agent = new Agent({
+  functions: [fetchWeather],
+});
+```
+
+## API Reference
+
+### Agent
+
+```javascript
+new Agent({
+  name: string,
+  model: string,
+  instructions: string | function,
+  functions: Array<Function | ToolConfirmation>,
+  toolChoice: string | null,
+  parallelToolCalls: boolean,
+  beforeModel: function,
+  afterModel: function,
+  beforeTool: function,
+  afterTool: function,
+  subAgents: Array<Agent>,
+  description: string,
+})
+```
+
+### AgentController
+
+```javascript
+new AgentController(client, {
+  confirmationHandler: async (toolName, args, message) => boolean,
+})
+
+controller.run(agent, messages, contextVariables, modelOverride, stream, debug, maxTurns, executeTools)
+controller.getTokenUsage()
+controller.resetTokenUsage()
+```
+
+### Result
+
+```javascript
+new Result({
+  value: string,
+  agent: Agent | null,
+  contextVariables: object,
+})
+```
+
+### Response
+
+```javascript
+{
+  messages: Array<Message>,
+  agent: Agent,
+  contextVariables: object,
+  tokenUsage: object,
+  cost: number,
+}
+```
+
+## Examples
+
+See the [examples directory](./examples) for complete working examples:
+
+- [Web Search Agent](./examples/web-search-agent.js)
+- [Lifecycle Callbacks](./examples/lifecycle-callbacks.js)
+- [Tool Confirmation](./examples/tool-confirmation.js)
+- [Session Management](./examples/session-management.js)
+- [Multi-Agent System](./examples/multi-agent.js)
+
+## Environment Variables
+
+```bash
+OPENAI_API_KEY=sk-...        # Required for OpenAI
+SERPER_API_KEY=...           # Optional for web search
+FIRECRAWL_API_KEY=...        # Optional for web scraping
+```
+
+## TypeScript
+
+Full TypeScript definitions are included:
+
+```typescript
+import { Agent, AgentController, Result, Response, Session } from "agents-js";
+import { serperSearch, calculate } from "agents-js/tools";
+
+const agent: Agent = new Agent({
+  name: "Assistant",
+  model: "gpt-4o-mini",
+  instructions: "You are helpful.",
+});
+```
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit issues and pull requests.
+
+## License
+
+MIT License - see [LICENSE](./LICENSE) file for details.
+
+## Author
+
+Vikrant Guleria
+
+## Links
+
+- [GitHub Repository](https://github.com/vgulerianb/agents-js)
+- [npm Package](https://www.npmjs.com/package/agents-js)
+- [Examples](./examples)
 
 ---
 
-Make sure to replace `"sk-thekey"` with your actual API key when using the OpenAI client in your application.
+Built with ❤️ for the AI agent community
