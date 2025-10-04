@@ -65,7 +65,10 @@ async function example2_DataAnalysis() {
   ];
 
   const response = await controller.run(researchAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
   console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
@@ -82,7 +85,10 @@ async function example3_EventPlanning() {
   ];
 
   const response = await controller.run(researchAgent, messages);
-  console.log("Assistant:", response.messages[response.messages.length - 1].content);
+  console.log(
+    "Assistant:",
+    response.messages[response.messages.length - 1].content
+  );
 
   console.log(`\nCost: $${response.cost?.toFixed(4) || "0.0000"}`);
 }
