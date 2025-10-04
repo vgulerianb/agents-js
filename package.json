@@ -4,10 +4,26 @@
   "description": "A versatile JavaScript library for designing and managing intelligent agents capable of interacting with AI-driven chat models, leveraging OpenAI's GPT for dynamic conversations and task automation.",
   "main": "src/index.js",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./src/index.js",
+      "import": "./src/index.js",
+      "types": "./index.d.ts"
+    },
+    "./tools": {
+      "require": "./src/tools/index.js",
+      "import": "./src/tools/index.js",
+      "types": "./index.d.ts"
+    }
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/vgulerianb/agents-js.git"
   },
+  "bugs": {
+    "url": "https://github.com/vgulerianb/agents-js/issues"
+  },
+  "homepage": "https://github.com/vgulerianb/agents-js#readme",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -22,7 +38,13 @@
     "ai-agents",
     "tools",
     "serper",
-    "firecrawl"
+    "firecrawl",
+    "agent-framework",
+    "ai-orchestration",
+    "human-in-the-loop",
+    "token-tracking",
+    "lifecycle-hooks",
+    "session-management"
   ],
   "author": "Vikrant Guleria",
   "license": "MIT",
@@ -33,6 +55,7 @@
     "src/",
     "index.d.ts",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ]
 }
