@@ -100,11 +100,10 @@ declare module "agents-js" {
   export interface TokenUsage {
     totalInputTokens: number;
     totalOutputTokens: number;
-    totalCost: number;
+    requests: number;
     inputTokens?: number;
     outputTokens?: number;
     totalTokens?: number;
-    cost?: number;
   }
 
   export interface ResponseOptions {
@@ -112,7 +111,7 @@ declare module "agents-js" {
     agent?: Agent | null;
     contextVariables?: Record<string, any>;
     tokenUsage?: TokenUsage | null;
-    cost?: number | null;
+    totalTokens?: number | null;
   }
 
   export class Response {
@@ -120,7 +119,7 @@ declare module "agents-js" {
     agent: Agent | null;
     contextVariables: Record<string, any>;
     tokenUsage: TokenUsage | null;
-    cost: number | null;
+    totalTokens: number | null;
 
     constructor(options?: ResponseOptions);
   }

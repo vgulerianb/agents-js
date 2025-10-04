@@ -38,7 +38,7 @@ class AgentController {
     this.tokenUsage = {
       totalInputTokens: 0,
       totalOutputTokens: 0,
-      totalCost: 0,
+      requests: 0,
     };
   }
 
@@ -63,17 +63,18 @@ class AgentController {
   }
 
   /**
-   * Calculate cost for token usage
+   * Calculate token usage details
    * @param {string} model - Model name
    * @param {number} inputTokens - Input token count
    * @param {number} outputTokens - Output token count
-   * @returns {number} Cost in USD
+   * @returns {Object} Token usage details (input and output tokens only)
    */
   calculateCost(model, inputTokens, outputTokens) {
-    const costs = TOKEN_COSTS[model] || TOKEN_COSTS["gpt-4o-mini"];
-    const inputCost = (inputTokens / 1000) * costs.input;
-    const outputCost = (outputTokens / 1000) * costs.output;
-    return inputCost + outputCost;
+    return {
+      inputTokens,
+      outputTokens,
+      totalTokens: inputTokens + outputTokens
+    };
   }
 
   /**
@@ -83,19 +84,18 @@ class AgentController {
    * @returns {Object} Token usage details
    */
   updateTokenUsage(model, usage) {
-    const cost = this.calculateCost(
+    const tokenDetails = this.calculateCost(
       model,
       usage.prompt_tokens || 0,
       usage.completion_tokens || 0
     );
     this.tokenUsage.totalInputTokens += usage.prompt_tokens || 0;
     this.tokenUsage.totalOutputTokens += usage.completion_tokens || 0;
-    this.tokenUsage.totalCost += cost;
     return {
       inputTokens: usage.prompt_tokens || 0,
       outputTokens: usage.completion_tokens || 0,
       totalTokens: usage.total_tokens || 0,
-      cost: cost,
+      ...tokenDetails
     };
   }
 
@@ -106,7 +106,7 @@ class AgentController {
     this.tokenUsage = {
       totalInputTokens: 0,
       totalOutputTokens: 0,
-      totalCost: 0,
+      requests: 0,
     };
   }
 
@@ -116,6 +116,36 @@ class AgentController {
    */
   getTokenUsage() {
     return { ...this.tokenUsage };
+  }
+
+  determineNextAgent(currentAgent, messages, currentResult) {
+    // Get the latest user message
+    const latestMessage = messages[messages.length - 1];
+    if (!latestMessage || latestMessage.role !== "user") {
+      return null;
+    }
+
+    const userQuery = latestMessage.content.toLowerCase();
+
+    // Get available agents
+    const availableAgents = [currentAgent, ...(currentAgent.subAgents || [])];
+
+    // Simple keyword-based routing
+    if (userQuery.includes("weather") || userQuery.includes("temperature") || userQuery.includes("forecast")) {
+      return availableAgents.find(a => a.name === "WeatherSpecialist");
+    }
+
+    if (userQuery.includes("time") || userQuery.includes("clock") || userQuery.includes("hour")) {
+      return availableAgents.find(a => a.name === "TimeSpecialist");
+    }
+
+    if (userQuery.includes("calculate") || userQuery.includes("math") || userQuery.includes("add") ||
+        userQuery.includes("subtract") || userQuery.includes("multiply") || userQuery.includes("divide")) {
+      return availableAgents.find(a => a.name === "CalculationSpecialist");
+    }
+
+    // Default to current agent if no specific routing matches
+    return null;
   }
 
   async getChatCompletion(
@@ -336,6 +366,14 @@ class AgentController {
           partialResponse.agent = targetAgent;
         }
       }
+
+      // Auto-routing based on conversation context if no explicit transfer
+      if (!partialResponse.agent && !result.agent && !result.agentName) {
+        const nextAgent = this.determineNextAgent(agent, messages, result);
+        if (nextAgent) {
+          partialResponse.agent = nextAgent;
+        }
+      }
     }
 
     return partialResponse;
@@ -534,7 +572,7 @@ class AgentController {
       agent: activeAgent,
       contextVariables: ctx,
       tokenUsage: tokenUsage,
-      cost: tokenUsage.totalCost,
+      totalTokens: tokenUsage.totalInputTokens + tokenUsage.totalOutputTokens,
     });
   }
 }

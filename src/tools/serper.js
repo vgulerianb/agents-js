@@ -92,7 +92,8 @@ function serperSearch({ query, context_variables }) {
   if (hasValidFirecrawlKey) {
     try {
       const { firecrawlSearch } = require("./firecrawl");
-      return await firecrawlSearch({ query, context_variables });
+      // We need to return a promise here since firecrawlSearch is async
+      return firecrawlSearch({ query, context_variables });
     } catch (error) {
       return new Result({
         value: `Firecrawl search failed: ${error.message}`,

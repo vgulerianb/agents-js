@@ -86,7 +86,7 @@ class Result {
  * @property {Agent|null} [agent=null] - Active agent
  * @property {Object} [contextVariables={}] - Context variables
  * @property {TokenUsage|null} [tokenUsage=null] - Token usage statistics
- * @property {number|null} [cost=null] - Cost in USD
+ * @property {number|null} [totalTokens=null] - Total tokens used
  */
 
 /**
@@ -101,13 +101,13 @@ class Response {
     agent = null,
     contextVariables = {},
     tokenUsage = null,
-    cost = null,
+    totalTokens = null,
   } = {}) {
     this.messages = messages;
     this.agent = agent;
     this.contextVariables = contextVariables;
     this.tokenUsage = tokenUsage;
-    this.cost = cost;
+    this.totalTokens = totalTokens;
   }
 }
 

@@ -122,8 +122,14 @@ async function example1_WeatherConversation() {
     userId: "user123",
   });
 
-  const assistantResponse = response1.messages[response1.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
+  const assistantResponse =
+    response1.messages[response1.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse.length > 200
+      ? assistantResponse.substring(0, 200) + "..."
+      : assistantResponse
+  );
 
   // Maintain context for next question
   const messages2 = [
@@ -140,8 +146,14 @@ async function example1_WeatherConversation() {
   // Store conversation history in session
   await session.set("conversation_history", response2.messages);
 
-  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
+  const assistantResponse2 =
+    response2.messages[response2.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse2.length > 200
+      ? assistantResponse2.substring(0, 200) + "..."
+      : assistantResponse2
+  );
 
   console.log(
     `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
@@ -163,8 +175,14 @@ async function example2_TimezoneConversation() {
     userId: "user456",
   });
 
-  const assistantResponse = response1.messages[response1.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
+  const assistantResponse =
+    response1.messages[response1.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse.length > 200
+      ? assistantResponse.substring(0, 200) + "..."
+      : assistantResponse
+  );
 
   // Continue conversation with context
   const messages2 = [
@@ -183,8 +201,14 @@ async function example2_TimezoneConversation() {
     userId: "user456",
   });
 
-  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
+  const assistantResponse2 =
+    response2.messages[response2.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse2.length > 200
+      ? assistantResponse2.substring(0, 200) + "..."
+      : assistantResponse2
+  );
 
   // Store conversation history in session
   await session.set("timezone_conversation", response2.messages);
@@ -215,8 +239,14 @@ async function example3_MixedConversation() {
     userId: "user789",
   });
 
-  const assistantResponse = response1.messages[response1.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
+  const assistantResponse =
+    response1.messages[response1.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse.length > 200
+      ? assistantResponse.substring(0, 200) + "..."
+      : assistantResponse
+  );
 
   // Continue with weather question
   const messages2 = [
@@ -236,8 +266,14 @@ async function example3_MixedConversation() {
     userId: "user789",
   });
 
-  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
+  const assistantResponse2 =
+    response2.messages[response2.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse2.length > 200
+      ? assistantResponse2.substring(0, 200) + "..."
+      : assistantResponse2
+  );
 
   // Store conversation history in session
   await session.set("mixed_conversation", response2.messages);
@@ -268,8 +304,14 @@ async function example4_SessionPersistence() {
     userId: "user101",
   });
 
-  const assistantResponse = response1.messages[response1.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse.length > 200 ? assistantResponse.substring(0, 200) + "..." : assistantResponse);
+  const assistantResponse =
+    response1.messages[response1.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse.length > 200
+      ? assistantResponse.substring(0, 200) + "..."
+      : assistantResponse
+  );
 
   // Store in session for persistence
   await session.set("user_info", {
@@ -289,8 +331,14 @@ async function example4_SessionPersistence() {
     userId: "user101",
   });
 
-  const assistantResponse2 = response2.messages[response2.messages.length - 1].content;
-  console.log("🤖 Assistant:", assistantResponse2.length > 200 ? assistantResponse2.substring(0, 200) + "..." : assistantResponse2);
+  const assistantResponse2 =
+    response2.messages[response2.messages.length - 1].content;
+  console.log(
+    "🤖 Assistant:",
+    assistantResponse2.length > 200
+      ? assistantResponse2.substring(0, 200) + "..."
+      : assistantResponse2
+  );
 
   // Show session data
   console.log("\n📊 Session Data:");
