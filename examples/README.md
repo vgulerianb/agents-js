@@ -1,0 +1,172 @@
+# agents-js Examples
+
+This directory contains practical examples demonstrating the features of agents-js.
+
+## Prerequisites
+
+Before running the examples, make sure you have:
+
+1. Installed dependencies: `npm install`
+2. Set your OpenAI API key: `export OPENAI_API_KEY=your_key_here`
+3. (Optional) For web search examples: `export SERPER_API_KEY=your_serper_key`
+4. (Optional) For web scraping examples: `export FIRECRAWL_API_KEY=your_firecrawl_key`
+
+## Examples
+
+### 1. Web Search Agent
+Demonstrates using the Serper API for web search functionality.
+
+```bash
+node examples/web-search-agent.js
+```
+
+Features:
+- Pre-built Serper search tool
+- Token usage tracking
+- Cost calculation
+
+### 2. Lifecycle Callbacks
+Shows how to use lifecycle hooks to monitor and control agent behavior.
+
+```bash
+node examples/lifecycle-callbacks.js
+```
+
+Features:
+- `beforeModel` callback - runs before LLM call
+- `afterModel` callback - runs after LLM response
+- `beforeTool` callback - runs before tool execution
+- `afterTool` callback - runs after tool completion
+
+### 3. Tool Confirmation (HITL)
+Implements human-in-the-loop confirmation for dangerous operations.
+
+```bash
+node examples/tool-confirmation.js
+```
+
+Features:
+- Interactive tool confirmation
+- Safety for destructive operations
+- Custom confirmation messages
+
+### 4. Session Management
+Demonstrates persistent session state across multiple turns.
+
+```bash
+node examples/session-management.js
+```
+
+Features:
+- Session creation and management
+- Conversation history persistence
+- Multi-turn conversations
+
+### 5. Multi-Agent System
+Shows agent coordination and handoffs between specialized agents.
+
+```bash
+node examples/multi-agent.js
+```
+
+Features:
+- Multiple specialized agents
+- Agent routing and handoffs
+- Coordinator pattern
+
+## Pre-built Tools
+
+The library includes several pre-built tools:
+
+### Web Tools
+- `serperSearch` - Web search via Serper.dev
+- `firecrawlScrape` - Web scraping via Firecrawl.dev
+- `firecrawlCrawl` - Website crawling
+
+### Math Tools
+- `calculate` - Safe expression evaluation
+- `add`, `subtract`, `multiply`, `divide` - Basic operations
+
+### DateTime Tools
+- `getCurrentTime` - Get current time with timezone
+- `getTimestamp` - Unix timestamp
+- `formatDate` - Format timestamps
+
+## Creating Custom Tools
+
+Custom tools are just functions with JSDoc annotations:
+
+```javascript
+const { Result } = require("agents-js");
+
+function myCustomTool({ param1, param2 }) {
+  /**
+   * @param {string} param1 - Description of param1
+   * @param {number} param2 - Description of param2
+   * @description What this tool does
+   */
+  
+  // Your logic here
+  const result = param1 + param2;
+  
+  return new Result({ value: `Result: ${result}` });
+}
+```
+
+## Advanced Features
+
+### Token Tracking
+
+```javascript
+const response = await controller.run(agent, messages);
+console.log(`Total cost: $${response.cost.toFixed(4)}`);
+console.log(`Tokens used: ${response.tokenUsage.totalTokens}`);
+```
+
+### Context Variables
+
+```javascript
+const contextVars = { userId: "123", userName: "Alice" };
+const response = await controller.run(agent, messages, contextVars);
+```
+
+### Streaming Responses
+
+```javascript
+const stream = await controller.run(agent, messages, {}, null, true);
+for await (const chunk of stream) {
+  if (chunk.delim === "start") {
+    console.log("Stream started");
+  } else if (chunk.delim === "end") {
+    console.log("Stream ended");
+  } else if (chunk.content) {
+    process.stdout.write(chunk.content);
+  }
+}
+```
+
+## Troubleshooting
+
+### API Key Not Set
+Make sure environment variables are set:
+```bash
+export OPENAI_API_KEY=sk-...
+export SERPER_API_KEY=...
+export FIRECRAWL_API_KEY=...
+```
+
+### Tool Not Found Error
+Ensure tools are imported and added to the agent's functions array.
+
+### Token Limit Exceeded
+Use `maxTurns` parameter to limit conversation length:
+```javascript
+await controller.run(agent, messages, {}, null, false, false, 5);
+```
+
+## Learn More
+
+- [Main README](../README.md)
+- [API Documentation](../README.md#usage)
+- [GitHub Issues](https://github.com/vgulerianb/agents-js/issues)
+
