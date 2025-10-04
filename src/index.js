@@ -118,48 +118,13 @@ class AgentController {
     return { ...this.tokenUsage };
   }
 
-  determineNextAgent(currentAgent, messages, currentResult) {
-    // Get the latest user message
-    const latestMessage = messages[messages.length - 1];
-    if (!latestMessage || latestMessage.role !== "user") {
-      return null;
-    }
-
-    const userQuery = latestMessage.content.toLowerCase();
-
-    // Get available agents
+  getAvailableAgentsInfo(currentAgent) {
     const availableAgents = [currentAgent, ...(currentAgent.subAgents || [])];
-
-    // Simple keyword-based routing
-    if (
-      userQuery.includes("weather") ||
-      userQuery.includes("temperature") ||
-      userQuery.includes("forecast")
-    ) {
-      return availableAgents.find((a) => a.name === "WeatherSpecialist");
-    }
-
-    if (
-      userQuery.includes("time") ||
-      userQuery.includes("clock") ||
-      userQuery.includes("hour")
-    ) {
-      return availableAgents.find((a) => a.name === "TimeSpecialist");
-    }
-
-    if (
-      userQuery.includes("calculate") ||
-      userQuery.includes("math") ||
-      userQuery.includes("add") ||
-      userQuery.includes("subtract") ||
-      userQuery.includes("multiply") ||
-      userQuery.includes("divide")
-    ) {
-      return availableAgents.find((a) => a.name === "CalculationSpecialist");
-    }
-
-    // Default to current agent if no specific routing matches
-    return null;
+    return availableAgents.map(agent => ({
+      name: agent.name,
+      description: agent.description || agent.instructions,
+      functions: agent.functions.map(f => f.name || f.tool?.name || 'unknown')
+    }));
   }
 
   async getChatCompletion(
@@ -262,7 +227,14 @@ class AgentController {
     }
   }
 
-  async handleToolCalls(toolCalls, functions, contextVariables, debug, agent, messages = []) {
+  async handleToolCalls(
+    toolCalls,
+    functions,
+    contextVariables,
+    debug,
+    agent,
+    messages = []
+  ) {
     const functionMap = {};
     functions.forEach((f) => {
       if (f instanceof ToolConfirmation) {
@@ -381,12 +353,25 @@ class AgentController {
         }
       }
 
-      // Auto-routing based on conversation context if no explicit transfer
-      if (!partialResponse.agent && !result.agent && !result.agentName) {
-        const nextAgent = this.determineNextAgent(agent, messages, result);
-        if (nextAgent) {
-          partialResponse.agent = nextAgent;
+      // Handle LLM-initiated handoffs
+      if (result && typeof result.value === 'string' && result.value.startsWith('TRANSFER_TO:')) {
+        const match = result.value.match(/TRANSFER_TO:\s*(\w+)/);
+        if (match) {
+          const targetAgentName = match[1];
+          const availableAgents = [agent, ...(agent.subAgents || [])];
+          const targetAgent = availableAgents.find(a => a.name === targetAgentName);
+          if (targetAgent) {
+            partialResponse.agent = targetAgent;
+            // Clean up the result value to remove the transfer instruction
+            result.value = result.value.replace(/TRANSFER_TO:\s*\w+\s*/, '').trim();
+          }
         }
+      }
+
+      // Provide available agents info to LLM for intelligent handoffs
+      if (!partialResponse.agent && !result.agent && !result.agentName) {
+        const availableAgentsInfo = this.getAvailableAgentsInfo(agent);
+        partialResponse.contextVariables._availableAgents = availableAgentsInfo;
       }
     }
 

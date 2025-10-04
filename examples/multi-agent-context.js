@@ -63,44 +63,29 @@ Do not perform calculations manually - always use the calculate tool.`,
   description: "Expert in mathematical calculations",
 });
 
-function transferToAgent({ agentName }) {
-  /**
-   * @param {string} agentName - Name of the agent to transfer to
-   * @description Transfer to a specific agent by name
-   */
-  const availableAgents = [weatherAgent, timeAgent, calculationAgent];
-  const targetAgent = availableAgents.find((a) => a.name === agentName);
-
-  if (targetAgent) {
-    return new Result({
-      value: `Transferring to ${agentName} for specialized assistance.`,
-      agentName: agentName,
-    });
-  }
-
-  return new Result({
-    value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents
-      .map((a) => a.name)
-      .join(", ")}`,
-  });
-}
+// No explicit transfer function needed - LLM will decide intelligently based on available agents info
 
 const conversationAgent = new Agent({
   name: "ConversationManager",
   model: "gpt-4o-mini",
-  instructions: `You are a conversation manager that routes requests to specialized agents.
+  instructions: `You are a conversation manager that intelligently routes requests to specialized agents based on their expertise.
 
-  ROUTING RULES:
-  - If user mentions "weather", "temperature", "conditions", or "forecast" → TRANSFER to "WeatherSpecialist"
-  - If user mentions "time", "clock", "hour", or timezones → TRANSFER to "TimeSpecialist"
-  - If user mentions "calculate", "math", "add", "subtract", "multiply", or "divide" → TRANSFER to "CalculationSpecialist"
-  - For all other questions → respond directly
+  AVAILABLE SPECIALIZED AGENTS:
+  - WeatherSpecialist: Expert in current weather conditions worldwide. Use when users ask about weather, temperature, conditions, or forecasts.
+  - TimeSpecialist: Expert in global time information. Use when users ask about time, clocks, hours, or timezones.
+  - CalculationSpecialist: Expert in mathematical calculations. Use when users ask about calculations, math, add, subtract, multiply, or divide.
 
-  You MUST use the transferToAgent function when any of these keywords are detected.
+  INTELLIGENT ROUTING:
+  1. Analyze the user's query to understand their intent
+  2. Match the intent to the most appropriate specialized agent based on their descriptions above
+  3. If no specialized agent matches well, respond directly
+  4. If multiple agents could help, choose the most relevant one
+
+  When you decide to use a specialized agent, respond with the format: "TRANSFER_TO: [AgentName]" at the start of your response.
+  The system will automatically route to that agent.
   Always explain why you're transferring to a specific agent.
 
   Maintain conversation context and remember previous interactions.`,
-  functions: [transferToAgent],
   subAgents: [weatherAgent, timeAgent, calculationAgent],
 });
 
@@ -156,7 +141,9 @@ async function example1_WeatherConversation() {
   );
 
   console.log(
-    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
+    `\n💰 Total Tokens: ${
+      (response1.totalTokens || 0) + (response2.totalTokens || 0)
+    }`
   );
 }
 
@@ -214,7 +201,9 @@ async function example2_TimezoneConversation() {
   await session.set("timezone_conversation", response2.messages);
 
   console.log(
-    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
+    `\n💰 Total Tokens: ${
+      (response1.totalTokens || 0) + (response2.totalTokens || 0)
+    }`
   );
 }
 
@@ -279,7 +268,9 @@ async function example3_MixedConversation() {
   await session.set("mixed_conversation", response2.messages);
 
   console.log(
-    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
+    `\n💰 Total Tokens: ${
+      (response1.totalTokens || 0) + (response2.totalTokens || 0)
+    }`
   );
 }
 
@@ -346,16 +337,19 @@ async function example4_SessionPersistence() {
   const conversationHistory = await session.get("conversation_history");
   const timezoneConversation = await session.get("timezone_conversation");
   const mixedConversation = await session.get("mixed_conversation");
-  
-  const totalMessages = (conversationHistory?.length || 0) + 
-                       (timezoneConversation?.length || 0) + 
-                       (mixedConversation?.length || 0);
-  
+
+  const totalMessages =
+    (conversationHistory?.length || 0) +
+    (timezoneConversation?.length || 0) +
+    (mixedConversation?.length || 0);
+
   console.log(`User info:`, userInfo);
   console.log(`Total messages in session: ${totalMessages}`);
 
   console.log(
-    `\n💰 Total Tokens: ${(response1.totalTokens || 0) + (response2.totalTokens || 0)}`
+    `\n💰 Total Tokens: ${
+      (response1.totalTokens || 0) + (response2.totalTokens || 0)
+    }`
   );
 }
 
