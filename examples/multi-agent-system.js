@@ -27,7 +27,8 @@ function analyzeWeatherData({ location, temperature, conditions }) {
   let clothing = "";
 
   if (temperature < 0) {
-    recommendation = "Very cold! Stay warm and avoid prolonged outdoor activities.";
+    recommendation =
+      "Very cold! Stay warm and avoid prolonged outdoor activities.";
     clothing = "Heavy winter coat, gloves, hat, and warm boots";
   } else if (temperature < 10) {
     recommendation = "Cold weather. Dress warmly for outdoor activities.";
@@ -111,24 +112,36 @@ async function runExample() {
   const conversations = [
     {
       title: "Weather Query",
-      messages: [{ role: "user", content: "What's the weather like in Paris today?" }]
+      messages: [
+        { role: "user", content: "What's the weather like in Paris today?" },
+      ],
     },
     {
-      title: "Math Query", 
-      messages: [{ role: "user", content: "Calculate 15% of 240 and add 50 to the result" }]
+      title: "Math Query",
+      messages: [
+        {
+          role: "user",
+          content: "Calculate 15% of 240 and add 50 to the result",
+        },
+      ],
     },
     {
       title: "Time Query",
-      messages: [{ role: "user", content: "What time is it in New York right now?" }]
-    }
+      messages: [
+        { role: "user", content: "What time is it in New York right now?" },
+      ],
+    },
   ];
 
   for (const conversation of conversations) {
     console.log(`=== ${conversation.title} ===`);
-    
+
     try {
       const response = await controller.run(coordinator, conversation.messages);
-      console.log("🤖 Assistant:", response.messages[response.messages.length - 1].content);
+      console.log(
+        "🤖 Assistant:",
+        response.messages[response.messages.length - 1].content
+      );
       console.log(`💰 Cost: $${response.cost.toFixed(4)}\n`);
     } catch (error) {
       console.error("❌ Error:", error.message);

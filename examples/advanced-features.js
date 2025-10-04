@@ -79,7 +79,11 @@ const agent = new Agent({
   },
 
   afterModel: async ({ response }) => {
-    console.log("✅ Model responded with", response.choices[0].message.content.length, "characters");
+    if (response && response.choices && response.choices[0] && response.choices[0].message && response.choices[0].message.content) {
+      console.log("✅ Model responded with", response.choices[0].message.content.length, "characters");
+    } else {
+      console.log("✅ Model responded (content length not available)");
+    }
   },
 
   beforeTool: async (toolName, args, context) => {
