@@ -388,12 +388,20 @@ new Result({
 
 See the [examples directory](./examples) for complete working examples:
 
-- [Web Search Agent](./examples/web-search-agent.js)
-- [API Key Management](./examples/api-key-management.js)
-- [Lifecycle Callbacks](./examples/lifecycle-callbacks.js)
-- [Tool Confirmation](./examples/tool-confirmation.js)
-- [Session Management](./examples/session-management.js)
-- [Multi-Agent System](./examples/multi-agent.js)
+**Core Features:**
+- [Web Search Agent](./examples/web-search-agent.js) - Basic web search with fallback
+- [API Key Management](./examples/api-key-management.js) - Centralized API key configuration
+- [Lifecycle Callbacks](./examples/lifecycle-callbacks.js) - Agent execution hooks
+- [Tool Confirmation](./examples/tool-confirmation.js) - Human-in-the-loop operations
+- [Session Management](./examples/session-management.js) - Persistent conversation state
+- [Multi-Agent System](./examples/multi-agent.js) - Agent coordination
+
+**Practical Applications:**
+- [Weather Assistant](./examples/weather-assistant.js) - Weather research and calculations
+- [Research Assistant](./examples/research-assistant.js) - Comprehensive research tasks
+- [Productivity Assistant](./examples/productivity-assistant.js) - Business and productivity tools
+- [Educational Assistant](./examples/educational-assistant.js) - Learning and education
+- [Combined Tools](./examples/combined-tools.js) - Complex multi-tool scenarios
 
 ## Environment Variables
 

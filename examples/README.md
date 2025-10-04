@@ -98,6 +98,75 @@ Features:
 - Agent routing and handoffs
 - Coordinator pattern
 
+### 7. Weather Assistant
+Demonstrates weather research, time calculations, and temperature conversions.
+
+```bash
+node examples/weather-assistant.js
+```
+
+Features:
+- Current weather information
+- Timezone conversions
+- Temperature calculations
+- Weather planning and comparisons
+
+### 8. Research Assistant
+Shows comprehensive research capabilities combining multiple tools.
+
+```bash
+node examples/research-assistant.js
+```
+
+Features:
+- Technology research and analysis
+- Financial calculations
+- Event planning and budgeting
+- Current events analysis
+- Multi-tool research projects
+
+### 9. Productivity Assistant
+Demonstrates business and productivity use cases.
+
+```bash
+node examples/productivity-assistant.js
+```
+
+Features:
+- International meeting scheduling
+- Project budget calculations
+- Market research
+- Time tracking analysis
+- Investment analysis
+
+### 10. Educational Assistant
+Shows educational and learning applications.
+
+```bash
+node examples/educational-assistant.js
+```
+
+Features:
+- Math problem solving
+- Historical research
+- Scientific explanations
+- Study planning
+- Language learning
+
+### 11. Combined Tools
+Demonstrates complex scenarios using multiple tools together.
+
+```bash
+node examples/combined-tools.js
+```
+
+Features:
+- Travel planning with time calculations
+- Financial planning with research
+- Event coordination across timezones
+- Data analysis and calculations
+- Research combined with calculations
+
 ## Pre-built Tools
 
 The library includes several pre-built tools:
