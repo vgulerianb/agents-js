@@ -325,6 +325,15 @@ class AgentController {
       if (result.agent) {
         partialResponse.agent = result.agent;
       }
+
+      if (result.agentName) {
+        // Find the agent by name from available agents
+        const availableAgents = [agent, ...(agent.subAgents || [])];
+        const targetAgent = availableAgents.find(a => a.name === result.agentName);
+        if (targetAgent) {
+          partialResponse.agent = targetAgent;
+        }
+      }
     }
 
     return partialResponse;

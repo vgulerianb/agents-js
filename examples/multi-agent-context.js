@@ -8,12 +8,25 @@ const client = new OpenAI({
   baseURL: process.env.OPENAI_BASE_URL,
 });
 
-const controller = new AgentController(client);
+const controller = new AgentController(client, {
+  apiKeys: {
+    serper: process.env.SERPER_API_KEY,
+    firecrawl: process.env.FIRECRAWL_API_KEY,
+  },
+});
 
 const weatherAgent = new Agent({
   name: "WeatherSpecialist",
   model: "gpt-4o-mini",
-  instructions: `You are a weather specialist. Use the serperSearch tool to find current weather conditions for any location. Always provide accurate, up-to-date weather information including temperature, conditions, and any notable weather events.`,
+  instructions: `You are a weather specialist. When asked about weather, you MUST use the serperSearch tool.
+
+INSTRUCTIONS:
+1. For any weather question, immediately call serperSearch with the query "current weather in [location]"
+2. Wait for the tool response before providing your answer
+3. Use the tool results to provide accurate weather information
+4. If the tool fails, provide a helpful response explaining you couldn't get current data
+
+Do not provide weather information without using the serperSearch tool first.`,
   functions: [serperSearch],
   description: "Expert in current weather conditions worldwide",
 });
@@ -21,7 +34,15 @@ const weatherAgent = new Agent({
 const timeAgent = new Agent({
   name: "TimeSpecialist",
   model: "gpt-4o-mini",
-  instructions: `You are a time specialist. Use the getCurrentTime tool to provide accurate time information for any timezone or location. Always specify the timezone clearly and provide context about time differences.`,
+  instructions: `You are a time specialist. When asked about time, you MUST use the getCurrentTime tool.
+
+INSTRUCTIONS:
+1. For any time question, immediately call getCurrentTime with the appropriate timezone
+2. Wait for the tool response before providing your answer
+3. Use the tool results to provide accurate time information
+4. Always specify the timezone clearly in your response
+
+Do not provide time information without using the getCurrentTime tool first.`,
   functions: [getCurrentTime],
   description: "Expert in global time information",
 });
@@ -29,30 +50,36 @@ const timeAgent = new Agent({
 const calculationAgent = new Agent({
   name: "CalculationSpecialist",
   model: "gpt-4o-mini",
-  instructions: `You are a calculation specialist. Use the calculate tool for any mathematical operations. Explain your calculations clearly and provide context for the results.`,
+  instructions: `You are a calculation specialist. When asked about calculations or math, you MUST use the calculate tool.
+
+INSTRUCTIONS:
+1. For any mathematical question, immediately call the calculate tool with the expression
+2. Wait for the tool response before providing your answer
+3. Use the tool results to provide accurate calculations
+4. Explain your calculations clearly and provide context
+
+Do not perform calculations manually - always use the calculate tool.`,
   functions: [calculate],
   description: "Expert in mathematical calculations",
 });
 
-function transferToWeather() {
-  return new Result({
-    value: "Transferring to weather specialist for current conditions.",
-    agent: weatherAgent,
-  });
-}
+function transferToAgent({ agentName }) {
+  /**
+   * @param {string} agentName - Name of the agent to transfer to
+   * @description Transfer to a specific agent by name
+   */
+  const availableAgents = [weatherAgent, timeAgent, calculationAgent];
+  const targetAgent = availableAgents.find(a => a.name === agentName);
 
-function transferToTime() {
-  return new Result({
-    value: "Transferring to time specialist for accurate time information.",
-    agent: timeAgent,
-  });
-}
+  if (targetAgent) {
+    return new Result({
+      value: `Transferring to ${agentName} for specialized assistance.`,
+      agentName: agentName,
+    });
+  }
 
-function transferToCalculation() {
   return new Result({
-    value:
-      "Transferring to calculation specialist for mathematical operations.",
-    agent: calculationAgent,
+    value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents.map(a => a.name).join(", ")}`,
   });
 }
 
@@ -61,13 +88,20 @@ const conversationAgent = new Agent({
   model: "gpt-4o-mini",
   instructions: `You are a conversation manager that routes requests to specialized agents based on the user's needs:
 
-  - For weather questions: transfer to weather specialist
-  - For time questions: transfer to time specialist
-  - For calculation questions: transfer to calculation specialist
+  Available agents:
+  - WeatherSpecialist: For weather questions - transfer immediately when asked about weather
+  - TimeSpecialist: For time questions - transfer immediately when asked about time
+  - CalculationSpecialist: For calculation questions - transfer immediately when asked about math
+
+  INSTRUCTIONS:
+  1. If user asks about weather → transfer to "WeatherSpecialist"
+  2. If user asks about time → transfer to "TimeSpecialist"
+  3. If user asks about calculations → transfer to "CalculationSpecialist"
+  4. For any other questions, respond directly
 
   Always maintain conversation context and remember previous interactions.
-  When transferring, provide a brief explanation of why you're transferring.`,
-  functions: [transferToWeather, transferToTime, transferToCalculation],
+  When transferring, provide a brief explanation.`,
+  functions: [transferToAgent],
   subAgents: [weatherAgent, timeAgent, calculationAgent],
 });
 
@@ -105,6 +139,9 @@ async function example1_WeatherConversation() {
     session: session,
     userId: "user123",
   });
+
+  // Store conversation history in session
+  await session.set("conversation_history", response2.messages);
 
   console.log(
     "🤖 Assistant:",
@@ -157,6 +194,9 @@ async function example2_TimezoneConversation() {
     "🤖 Assistant:",
     response2.messages[response2.messages.length - 1].content
   );
+
+  // Store conversation history in session
+  await session.set("timezone_conversation", response2.messages);
 
   console.log(
     `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
@@ -212,6 +252,9 @@ async function example3_MixedConversation() {
     response2.messages[response2.messages.length - 1].content
   );
 
+  // Store conversation history in session
+  await session.set("mixed_conversation", response2.messages);
+
   console.log(
     `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`
   );
@@ -243,6 +286,9 @@ async function example4_SessionPersistence() {
     response1.messages[response1.messages.length - 1].content
   );
 
+  // Store in session for persistence
+  await session.set("user_info", { favoriteFood: "pizza", location: "California" });
+
   // Second interaction (should remember context)
   const messages2 = [
     ...response1.messages,
@@ -262,8 +308,10 @@ async function example4_SessionPersistence() {
 
   // Show session data
   console.log("\n📊 Session Data:");
+  const userInfo = await session.get("user_info");
   const conversationData = await session.get("conversation_history");
-  console.log(`Total messages in session: ${conversationData.length}`);
+  console.log(`User info:`, userInfo);
+  console.log(`Total messages in session: ${conversationData?.length || 0}`);
 
   console.log(
     `\n💰 Total Cost: $${(response1.cost + response2.cost).toFixed(4)}`

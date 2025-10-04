@@ -84,12 +84,14 @@ declare module "agents-js" {
   export interface ResultOptions {
     value?: string;
     agent?: Agent | null;
+    agentName?: string | null;
     contextVariables?: Record<string, any>;
   }
 
   export class Result {
     value: string;
     agent: Agent | null;
+    agentName: string | null;
     contextVariables: Record<string, any>;
 
     constructor(options?: ResultOptions);

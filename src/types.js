@@ -54,6 +54,7 @@ class Agent {
  * @typedef {Object} ResultConfig
  * @property {string} [value=""] - Result value to return to the model
  * @property {Agent|null} [agent=null] - Agent to transfer to (for agent handoffs)
+ * @property {string|null} [agentName=null] - Name of agent to transfer to (for dynamic handoffs)
  * @property {Object} [contextVariables={}] - Context variables to update
  */
 
@@ -64,9 +65,10 @@ class Result {
   /**
    * @param {ResultConfig} config - Result configuration
    */
-  constructor({ value = "", agent = null, contextVariables = {} } = {}) {
+  constructor({ value = "", agent = null, agentName = null, contextVariables = {} } = {}) {
     this.value = value;
     this.agent = agent;
+    this.agentName = agentName;
     this.contextVariables = contextVariables;
   }
 }
