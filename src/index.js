@@ -241,13 +241,24 @@ class AgentController {
       messages,
       tools: tools.length ? tools : undefined,
       tool_choice: tools.length ? agent.toolChoice || "auto" : undefined,
-      stream,
+      // Disable streaming when there are tools to avoid tool call streaming issues
+      stream: stream && tools.length === 0,
     };
 
     // Debug logging for toolChoice issue
     if (debug) {
-      console.log("Debug - agent.toolChoice:", agent.toolChoice, "type:", typeof agent.toolChoice);
-      console.log("Debug - createParams.tool_choice:", createParams.tool_choice, "type:", typeof createParams.tool_choice);
+      console.log(
+        "Debug - agent.toolChoice:",
+        agent.toolChoice,
+        "type:",
+        typeof agent.toolChoice
+      );
+      console.log(
+        "Debug - createParams.tool_choice:",
+        createParams.tool_choice,
+        "type:",
+        typeof createParams.tool_choice
+      );
       console.log("Debug - tools count:", tools.length);
     }
 
@@ -346,21 +357,25 @@ class AgentController {
       }
 
       debugPrint(debug, `Raw tool arguments: "${toolCall.function.arguments}"`);
-      
+
       // Check if the tool call arguments are complete (valid JSON)
       let args;
       try {
         args = JSON.parse(toolCall.function.arguments);
       } catch (error) {
-        debugPrint(debug, `Incomplete tool call arguments, providing error response: ${error.message}`);
+        debugPrint(
+          debug,
+          `Incomplete tool call arguments, providing fallback response: ${error.message}`
+        );
+        // Provide a fallback response to prevent infinite loops
         partialResponse.messages.push({
           role: "tool",
           tool_call_id: toolCall.id,
-          content: `Error: Incomplete tool call arguments - ${error.message}`,
+          content: "Tool call incomplete, please try again with complete arguments.",
         });
         continue;
       }
-      
+
       debugPrint(debug, `Processing tool call: ${name} with arguments`, args);
 
       let funcToCall = functionMap[name];
@@ -512,16 +527,34 @@ class AgentController {
       );
 
       yield { delim: "start" };
-      for await (const chunk of completion) {
-        const delta = chunk.choices[0].delta;
-        if (delta.role === "assistant") {
-          delta.sender = activeAgent.name;
+      
+      // Check if completion is a stream or a regular response
+      if (completion[Symbol.asyncIterator]) {
+        // It's a stream
+        for await (const chunk of completion) {
+          const delta = chunk.choices[0].delta;
+          if (delta.role === "assistant") {
+            delta.sender = activeAgent.name;
+          }
+          yield delta;
+          delete delta.role;
+          delete delta.sender;
+          mergeChunk(message, delta);
         }
+      } else {
+        // It's a regular response, convert to delta format
+        const response = completion;
+        const delta = {
+          content: response.choices[0].message.content,
+          role: "assistant",
+          sender: activeAgent.name,
+        };
         yield delta;
         delete delta.role;
         delete delta.sender;
         mergeChunk(message, delta);
       }
+      
       yield { delim: "end" };
 
       message.tool_calls = Object.values(message.tool_calls);

@@ -320,7 +320,7 @@ async function runStreamingExample() {
       } else if (chunk.content) {
         process.stdout.write(chunk.content);
       } else if (chunk.response) {
-        console.log(`\n💰 Final Cost: $${chunk.response.cost.toFixed(4)}`);
+        console.log(`\n💰 Final Cost: $${chunk.response.cost?.toFixed(4) || '0.0000'}`);
       }
     }
   } catch (error) {
