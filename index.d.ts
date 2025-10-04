@@ -100,10 +100,11 @@ declare module "agents-js" {
   export interface TokenUsage {
     totalInputTokens: number;
     totalOutputTokens: number;
-    requests: number;
+    totalCost: number;
     inputTokens?: number;
     outputTokens?: number;
     totalTokens?: number;
+    cost?: number;
   }
 
   export interface ResponseOptions {
@@ -111,7 +112,7 @@ declare module "agents-js" {
     agent?: Agent | null;
     contextVariables?: Record<string, any>;
     tokenUsage?: TokenUsage | null;
-    totalTokens?: number | null;
+    cost?: number | null;
   }
 
   export class Response {
@@ -119,7 +120,7 @@ declare module "agents-js" {
     agent: Agent | null;
     contextVariables: Record<string, any>;
     tokenUsage: TokenUsage | null;
-    totalTokens: number | null;
+    cost: number | null;
 
     constructor(options?: ResponseOptions);
   }
@@ -255,11 +256,17 @@ declare module "agents-js" {
 declare module "agents-js/tools" {
   import { Result } from "agents-js";
 
-  export function serperSearch(params: { query: string }): Promise<Result>;
+  export function serperSearch(params: {
+    query: string;
+  }): Promise<Result>;
 
-  export function firecrawlScrape(params: { url: string }): Promise<Result>;
+  export function firecrawlScrape(params: {
+    url: string;
+  }): Promise<Result>;
 
-  export function firecrawlSearch(params: { query: string }): Promise<Result>;
+  export function firecrawlSearch(params: {
+    query: string;
+  }): Promise<Result>;
 
   export function firecrawlCrawl(params: {
     url: string;

@@ -38,8 +38,75 @@ class AgentController {
     this.tokenUsage = {
       totalInputTokens: 0,
       totalOutputTokens: 0,
-      requests: 0,
+      totalCost: 0,
     };
+    this.registeredAgents = new Set();
+    this.createTransferFunction();
+  }
+
+  /**
+   * Create the automatic transferToAgent function
+   */
+  createTransferFunction() {
+    const controller = this; // Capture the controller reference
+    this.transferToAgent = function transferToAgent({ agentName }) {
+      /**
+       * @param {string} agentName - Name of the agent to transfer to
+       * @description Transfer to a specific agent by name (automatically available)
+       */
+      const targetAgent = controller.findAgentByName(agentName);
+      if (targetAgent) {
+        return new Result({
+          value: `Transferring to ${agentName} for specialized assistance.`,
+          agentName: agentName,
+        });
+      }
+
+      const availableAgents = Array.from(controller.registeredAgents).map(
+        (a) => a.name
+      );
+      return new Result({
+        value: `Error: Agent "${agentName}" not found. Available agents: ${availableAgents.join(
+          ", "
+        )}`,
+      });
+    };
+  }
+
+  /**
+   * Find an agent by name from registered agents
+   * @param {string} agentName - Name of the agent to find
+   * @returns {Agent|null} The agent if found, null otherwise
+   */
+  findAgentByName(agentName) {
+    for (const agent of this.registeredAgents) {
+      if (agent.name === agentName) {
+        return agent;
+      }
+      // Check sub-agents recursively
+      if (agent.subAgents && agent.subAgents.length > 0) {
+        for (const subAgent of agent.subAgents) {
+          if (subAgent.name === agentName) {
+            return subAgent;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Register an agent with this controller
+   * @param {Agent} agent - Agent to register
+   */
+  registerAgent(agent) {
+    this.registeredAgents.add(agent);
+    // Also register sub-agents
+    if (agent.subAgents) {
+      agent.subAgents.forEach((subAgent) => {
+        this.registeredAgents.add(subAgent);
+      });
+    }
   }
 
   /**
@@ -63,18 +130,17 @@ class AgentController {
   }
 
   /**
-   * Calculate token usage details
+   * Calculate cost for token usage
    * @param {string} model - Model name
    * @param {number} inputTokens - Input token count
    * @param {number} outputTokens - Output token count
-   * @returns {Object} Token usage details (input and output tokens only)
+   * @returns {number} Cost in USD
    */
   calculateCost(model, inputTokens, outputTokens) {
-    return {
-      inputTokens,
-      outputTokens,
-      totalTokens: inputTokens + outputTokens,
-    };
+    const costs = TOKEN_COSTS[model] || TOKEN_COSTS["gpt-4o-mini"];
+    const inputCost = (inputTokens / 1000) * costs.input;
+    const outputCost = (outputTokens / 1000) * costs.output;
+    return inputCost + outputCost;
   }
 
   /**
@@ -84,18 +150,19 @@ class AgentController {
    * @returns {Object} Token usage details
    */
   updateTokenUsage(model, usage) {
-    const tokenDetails = this.calculateCost(
+    const cost = this.calculateCost(
       model,
       usage.prompt_tokens || 0,
       usage.completion_tokens || 0
     );
     this.tokenUsage.totalInputTokens += usage.prompt_tokens || 0;
     this.tokenUsage.totalOutputTokens += usage.completion_tokens || 0;
+    this.tokenUsage.totalCost += cost;
     return {
       inputTokens: usage.prompt_tokens || 0,
       outputTokens: usage.completion_tokens || 0,
       totalTokens: usage.total_tokens || 0,
-      ...tokenDetails,
+      cost: cost,
     };
   }
 
@@ -106,7 +173,7 @@ class AgentController {
     this.tokenUsage = {
       totalInputTokens: 0,
       totalOutputTokens: 0,
-      requests: 0,
+      totalCost: 0,
     };
   }
 
@@ -116,15 +183,6 @@ class AgentController {
    */
   getTokenUsage() {
     return { ...this.tokenUsage };
-  }
-
-  getAvailableAgentsInfo(currentAgent) {
-    const availableAgents = [currentAgent, ...(currentAgent.subAgents || [])];
-    return availableAgents.map(agent => ({
-      name: agent.name,
-      description: agent.description || agent.instructions,
-      functions: agent.functions.map(f => f.name || f.tool?.name || 'unknown')
-    }));
   }
 
   async getChatCompletion(
@@ -227,14 +285,7 @@ class AgentController {
     }
   }
 
-  async handleToolCalls(
-    toolCalls,
-    functions,
-    contextVariables,
-    debug,
-    agent,
-    messages = []
-  ) {
+  async handleToolCalls(toolCalls, functions, contextVariables, debug, agent) {
     const functionMap = {};
     functions.forEach((f) => {
       if (f instanceof ToolConfirmation) {
@@ -352,27 +403,6 @@ class AgentController {
           partialResponse.agent = targetAgent;
         }
       }
-
-      // Handle LLM-initiated handoffs
-      if (result && typeof result.value === 'string' && result.value.startsWith('TRANSFER_TO:')) {
-        const match = result.value.match(/TRANSFER_TO:\s*(\w+)/);
-        if (match) {
-          const targetAgentName = match[1];
-          const availableAgents = [agent, ...(agent.subAgents || [])];
-          const targetAgent = availableAgents.find(a => a.name === targetAgentName);
-          if (targetAgent) {
-            partialResponse.agent = targetAgent;
-            // Clean up the result value to remove the transfer instruction
-            result.value = result.value.replace(/TRANSFER_TO:\s*\w+\s*/, '').trim();
-          }
-        }
-      }
-
-      // Provide available agents info to LLM for intelligent handoffs
-      if (!partialResponse.agent && !result.agent && !result.agentName) {
-        const availableAgentsInfo = this.getAvailableAgentsInfo(agent);
-        partialResponse.contextVariables._availableAgents = availableAgentsInfo;
-      }
     }
 
     return partialResponse;
@@ -387,6 +417,18 @@ class AgentController {
     maxTurns = Infinity,
     executeTools = true
   ) {
+    // Register the agent with this controller
+    this.registerAgent(agent);
+
+    agent.functions = [this.transferToAgent, ...agent.functions];
+    agent.instructions =
+      agent.instructions +
+      `\n\nYou MUST use the transferToAgent function if you need to transfer to a different agent. Available agents: ${Array.from(
+        this.registeredAgents
+      )
+        .map((a) => a.name)
+        .join(", ")}`;
+
     let activeAgent = agent;
     const ctx = { ...contextVariables };
     const history = [...messages];
@@ -460,8 +502,7 @@ class AgentController {
         activeAgent.functions,
         ctx,
         debug,
-        activeAgent,
-        history
+        activeAgent
       );
 
       history.push(...partialResponse.messages);
@@ -504,6 +545,18 @@ class AgentController {
     maxTurns = Infinity,
     executeTools = true
   ) {
+    // Register the agent with this controller
+    this.registerAgent(agent);
+
+    agent.functions = [this.transferToAgent, ...agent.functions];
+    agent.instructions =
+      agent.instructions +
+      `\n\nYou MUST use the transferToAgent function if you need to transfer to a different agent. Available agents: ${Array.from(
+        this.registeredAgents
+      )
+        .map((a) => a.name)
+        .join(", ")}`;
+
     if (stream) {
       return this.runAndStream(
         agent,
@@ -554,8 +607,7 @@ class AgentController {
         activeAgent.functions,
         ctx,
         debug,
-        activeAgent,
-        history
+        activeAgent
       );
 
       history.push(...partialResponse.messages);
@@ -573,7 +625,7 @@ class AgentController {
       agent: activeAgent,
       contextVariables: ctx,
       tokenUsage: tokenUsage,
-      totalTokens: tokenUsage.totalInputTokens + tokenUsage.totalOutputTokens,
+      cost: tokenUsage.totalCost,
     });
   }
 }

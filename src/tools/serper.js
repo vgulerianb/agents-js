@@ -14,12 +14,8 @@ function serperSearch({ query, context_variables }) {
     process.env.FIRECRAWL_API_KEY;
 
   // Check if we have valid keys (not empty strings or placeholders)
-  const hasValidSerperKey =
-    key && key !== "your_api_key" && key !== "YOUR_API_KEY";
-  const hasValidFirecrawlKey =
-    firecrawlKey &&
-    firecrawlKey !== "your_api_key" &&
-    firecrawlKey !== "YOUR_API_KEY";
+  const hasValidSerperKey = key && key !== "your_api_key" && key !== "YOUR_API_KEY";
+  const hasValidFirecrawlKey = firecrawlKey && firecrawlKey !== "your_api_key" && firecrawlKey !== "YOUR_API_KEY";
 
   if (!hasValidSerperKey && !hasValidFirecrawlKey) {
     return new Result({
