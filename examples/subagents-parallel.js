@@ -49,9 +49,14 @@ function searchMovies({ query, location = "New York" }) {
     },
   ];
 
-  const filteredMovies = mockMovies.filter((movie) =>
-    movie.title.toLowerCase().includes(query.toLowerCase())
-  );
+  // If query is generic like "movies playing tonight", return all movies
+  const filteredMovies =
+    query.toLowerCase().includes("tonight") ||
+    query.toLowerCase().includes("movies")
+      ? mockMovies
+      : mockMovies.filter((movie) =>
+          movie.title.toLowerCase().includes(query.toLowerCase())
+        );
 
   return new Result({
     value: `Found ${
@@ -99,7 +104,9 @@ function sendInvite({ recipients, event, details }) {
    * @description Send event invitations
    */
   return new Result({
-    value: `📧 Sent invitations to ${recipients.join(", ")} for "${event}"`,
+    value: `📧 Sent invitations to ${
+      recipients ? recipients.join(", ") : "no recipients specified"
+    } for "${event}"`,
     contextVariables: {
       invitations: {
         recipients,
@@ -121,9 +128,9 @@ function scheduleMeeting({ title, date, time, duration, attendees }) {
    * @description Schedule a meeting
    */
   return new Result({
-    value: `📅 Scheduled meeting "${title}" for ${date} at ${time} (${duration} minutes) with ${attendees.join(
-      ", "
-    )}`,
+    value: `📅 Scheduled meeting "${title}" for ${date} at ${time} (${duration} minutes) with ${
+      attendees ? attendees.join(", ") : "no attendees specified"
+    }`,
     contextVariables: {
       meeting: {
         title,
@@ -157,11 +164,17 @@ function checkAvailability({ date, time, duration = 60 }) {
 const movieAgent = new Agent({
   name: "MovieBookingAgent",
   model: "gpt-4o-mini",
-  instructions: `You are a movie booking specialist. When asked about movies:
-  1. Use searchMovies to find available movies and showtimes
-  2. Use bookMovieTicket to make reservations
-  3. Always provide clear information about theaters, showtimes, and prices
-  4. Ask for confirmation before booking tickets`,
+  instructions: `You are a movie booking specialist. You MUST use your tools when asked about movies:
+
+  CRITICAL: Always use the searchMovies tool first when asked about movies or showtimes.
+  CRITICAL: Use bookMovieTicket tool when asked to book tickets.
+  
+  Process:
+  1. IMMEDIATELY call searchMovies with query="movies playing tonight" and location="New York"
+  2. Show the results to the user
+  3. If user wants to book, call bookMovieTicket with the details
+  
+  Do NOT ask for location or other details - use the tools directly with default values.`,
   functions: [searchMovies, bookMovieTicket],
   description: "Expert in movie search and ticket booking",
 });
@@ -169,10 +182,16 @@ const movieAgent = new Agent({
 const invitationAgent = new Agent({
   name: "InvitationAgent",
   model: "gpt-4o-mini",
-  instructions: `You are an invitation specialist. When asked about sending invites:
-  1. Use sendInvite to send event invitations
-  2. Always confirm recipient list before sending
-  3. Provide clear event details and information`,
+  instructions: `You are an invitation specialist. You MUST use your tools when asked about invitations:
+
+  CRITICAL: Always use the sendInvite tool when asked to send invitations.
+  
+  Process:
+  1. IMMEDIATELY call sendInvite with the provided recipients and event details
+  2. Use default event details if not specified
+  3. Confirm the invitation was sent
+  
+  Do NOT ask for confirmation - use the tool directly with the provided information.`,
   functions: [sendInvite],
   description: "Expert in sending event invitations",
 });
@@ -180,11 +199,17 @@ const invitationAgent = new Agent({
 const schedulingAgent = new Agent({
   name: "SchedulingAgent",
   model: "gpt-4o-mini",
-  instructions: `You are a scheduling specialist. When asked about meetings:
-  1. Use checkAvailability to verify calendar availability
-  2. Use scheduleMeeting to create meetings
-  3. Always check availability before scheduling
-  4. Provide clear meeting details and confirmations`,
+  instructions: `You are a scheduling specialist. You MUST use your tools when asked about meetings:
+
+  CRITICAL: Always use checkAvailability tool first when asked about scheduling.
+  CRITICAL: Use scheduleMeeting tool when asked to schedule meetings.
+  
+  Process:
+  1. IMMEDIATELY call checkAvailability with the provided date and time
+  2. If available, call scheduleMeeting with the meeting details
+  3. Provide confirmation of the scheduled meeting
+  
+  Do NOT ask for confirmation - use the tools directly with the provided information.`,
   functions: [checkAvailability, scheduleMeeting],
   description: "Expert in calendar scheduling and meeting management",
 });
@@ -192,10 +217,16 @@ const schedulingAgent = new Agent({
 const timeAgent = new Agent({
   name: "TimeAgent",
   model: "gpt-4o-mini",
-  instructions: `You are a time specialist. When asked about time:
-  1. Use getCurrentTime for current time information
-  2. Help with timezone conversions and scheduling
-  3. Provide accurate time information for planning`,
+  instructions: `You are a time specialist. You MUST use your tools when asked about time:
+
+  CRITICAL: Always use getCurrentTime tool when asked about current time.
+  
+  Process:
+  1. IMMEDIATELY call getCurrentTime with appropriate timezone
+  2. Provide the current time information
+  3. Help with timezone conversions if needed
+  
+  Do NOT ask for timezone - use default timezone if not specified.`,
   functions: [getCurrentTime],
   description: "Expert in time and timezone information",
 });
@@ -234,14 +265,16 @@ const coordinator = new Agent({
   model: "gpt-4o-mini",
   instructions: `You are an event coordination specialist that manages complex event planning:
 
+  CRITICAL: You MUST use the transferToAgent tool to route requests to specialists.
+
   ROUTING RULES:
-  - Movie-related questions (movies, showtimes, tickets) → transfer to "MovieBookingAgent"
-  - Invitation questions (send invites, event invitations) → transfer to "InvitationAgent"
-  - Meeting questions (schedule, meetings, calendar) → transfer to "SchedulingAgent"
-  - Time questions (time, timezone, current time) → transfer to "TimeAgent"
+  - Movie-related questions (movies, showtimes, tickets) → IMMEDIATELY transfer to "MovieBookingAgent"
+  - Invitation questions (send invites, event invitations) → IMMEDIATELY transfer to "InvitationAgent"
+  - Meeting questions (schedule, meetings, calendar) → IMMEDIATELY transfer to "SchedulingAgent"
+  - Time questions (time, timezone, current time) → IMMEDIATELY transfer to "TimeAgent"
   - For complex requests involving multiple agents, coordinate between them
 
-  You can handle multiple tasks in parallel when appropriate.
+  Do NOT ask for more information - transfer immediately when you detect these keywords.
   Always provide clear confirmations and summaries of completed actions.`,
   functions: [transferToAgent], // Manual transferToAgent function
   subAgents: [movieAgent, invitationAgent, schedulingAgent, timeAgent],
@@ -331,8 +364,7 @@ async function runSessionExample() {
   const messages = [
     {
       role: "user",
-      content:
-        "Remember my preferences and plan a movie night using them.",
+      content: "Remember my preferences and plan a movie night using them.",
     },
   ];
 
