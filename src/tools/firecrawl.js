@@ -1,12 +1,14 @@
 const { Result } = require("../types");
 
-function firecrawlScrape({ url, apiKey }) {
+function firecrawlScrape({ url, apiKey, context_variables }) {
   /**
    * @param {string} url - The URL to scrape
-   * @param {string} apiKey - Firecrawl API key (optional, can use FIRECRAWL_API_KEY env)
+   * @param {string} apiKey - Firecrawl API key (optional)
    * @description Scrape web pages using Firecrawl.dev API
    */
-  const key = apiKey || process.env.FIRECRAWL_API_KEY;
+  const key = apiKey || 
+              (context_variables?._controller?.getApiKey("firecrawl")) || 
+              process.env.FIRECRAWL_API_KEY;
   
   if (!key) {
     return new Result({
@@ -49,14 +51,16 @@ function firecrawlScrape({ url, apiKey }) {
     });
 }
 
-function firecrawlCrawl({ url, apiKey, limit = 10 }) {
+function firecrawlCrawl({ url, apiKey, limit = 10, context_variables }) {
   /**
    * @param {string} url - The base URL to crawl
-   * @param {string} apiKey - Firecrawl API key (optional, can use FIRECRAWL_API_KEY env)
+   * @param {string} apiKey - Firecrawl API key (optional)
    * @param {number} limit - Maximum number of pages to crawl
    * @description Crawl multiple pages from a website using Firecrawl.dev API
    */
-  const key = apiKey || process.env.FIRECRAWL_API_KEY;
+  const key = apiKey || 
+              (context_variables?._controller?.getApiKey("firecrawl")) || 
+              process.env.FIRECRAWL_API_KEY;
   
   if (!key) {
     return new Result({

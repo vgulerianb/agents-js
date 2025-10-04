@@ -1,12 +1,14 @@
 const { Result } = require("../types");
 
-function serperSearch({ query, apiKey }) {
+function serperSearch({ query, apiKey, context_variables }) {
   /**
    * @param {string} query - The search query
-   * @param {string} apiKey - Serper API key (optional, can use SERPER_API_KEY env)
+   * @param {string} apiKey - Serper API key (optional)
    * @description Search the web using Serper.dev API
    */
-  const key = apiKey || process.env.SERPER_API_KEY;
+  const key = apiKey || 
+              (context_variables?._controller?.getApiKey("serper")) || 
+              process.env.SERPER_API_KEY;
   
   if (!key) {
     return new Result({

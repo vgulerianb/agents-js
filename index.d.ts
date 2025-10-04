@@ -7,7 +7,9 @@ declare module "agents-js" {
     toolChoice?: string | null;
     parallelToolCalls?: boolean;
     beforeModel?: (context: CallbackContext) => Promise<any> | any;
-    afterModel?: (context: CallbackContext & { response: any }) => Promise<any> | any;
+    afterModel?: (
+      context: CallbackContext & { response: any }
+    ) => Promise<any> | any;
     beforeTool?: (
       toolName: string,
       args: Record<string, any>,
@@ -55,9 +57,24 @@ declare module "agents-js" {
     toolChoice: string | null;
     parallelToolCalls: boolean;
     beforeModel: ((context: CallbackContext) => Promise<any> | any) | null;
-    afterModel: ((context: CallbackContext & { response: any }) => Promise<any> | any) | null;
-    beforeTool: ((toolName: string, args: Record<string, any>, contextVariables: Record<string, any>) => Promise<boolean | void> | boolean | void) | null;
-    afterTool: ((toolName: string, args: Record<string, any>, result: Result, contextVariables: Record<string, any>) => Promise<void> | void) | null;
+    afterModel:
+      | ((context: CallbackContext & { response: any }) => Promise<any> | any)
+      | null;
+    beforeTool:
+      | ((
+          toolName: string,
+          args: Record<string, any>,
+          contextVariables: Record<string, any>
+        ) => Promise<boolean | void> | boolean | void)
+      | null;
+    afterTool:
+      | ((
+          toolName: string,
+          args: Record<string, any>,
+          result: Result,
+          contextVariables: Record<string, any>
+        ) => Promise<void> | void)
+      | null;
     subAgents: Agent[];
     description: string;
 
@@ -156,21 +173,38 @@ declare module "agents-js" {
   }
 
   export interface AgentControllerOptions {
-    confirmationHandler?: ((
-      toolName: string,
-      args: Record<string, any>,
-      message: string
-    ) => Promise<boolean>) | null;
+    confirmationHandler?:
+      | ((
+          toolName: string,
+          args: Record<string, any>,
+          message: string
+        ) => Promise<boolean>)
+      | null;
+    apiKeys?: Record<string, string>;
   }
 
   export class AgentController {
     client: any;
-    confirmationHandler: ((toolName: string, args: Record<string, any>, message: string) => Promise<boolean>) | null;
+    confirmationHandler:
+      | ((
+          toolName: string,
+          args: Record<string, any>,
+          message: string
+        ) => Promise<boolean>)
+      | null;
+    apiKeys: Record<string, string>;
     tokenUsage: TokenUsage;
 
     constructor(client: any, options?: AgentControllerOptions);
 
-    calculateCost(model: string, inputTokens: number, outputTokens: number): number;
+    setApiKey(service: string, key: string): void;
+    getApiKey(service: string): string | undefined;
+
+    calculateCost(
+      model: string,
+      inputTokens: number,
+      outputTokens: number
+    ): number;
     updateTokenUsage(model: string, usage: any): TokenUsage;
     resetTokenUsage(): void;
     getTokenUsage(): TokenUsage;
@@ -249,4 +283,3 @@ declare module "agents-js/tools" {
     format?: string;
   }): Result;
 }
-

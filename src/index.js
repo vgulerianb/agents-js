@@ -14,7 +14,16 @@ class AgentController {
   constructor(client = null, options = {}) {
     this.client = client;
     this.confirmationHandler = options.confirmationHandler || null;
+    this.apiKeys = options.apiKeys || {};
     this.tokenUsage = { totalInputTokens: 0, totalOutputTokens: 0, totalCost: 0 };
+  }
+
+  setApiKey(service, key) {
+    this.apiKeys[service] = key;
+  }
+
+  getApiKey(service) {
+    return this.apiKeys[service] || process.env[`${service.toUpperCase()}_API_KEY`];
   }
 
   calculateCost(model, inputTokens, outputTokens) {
@@ -214,7 +223,11 @@ class AgentController {
 
       const funcString = funcToCall.toString();
       if (funcString.includes(CTX_VARS_NAME)) {
-        args[CTX_VARS_NAME] = contextVariables;
+        const contextWithController = {
+          ...contextVariables,
+          _controller: this,
+        };
+        args[CTX_VARS_NAME] = contextWithController;
       }
 
       const rawResult = await funcToCall(args);

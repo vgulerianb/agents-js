@@ -25,7 +25,20 @@ Features:
 - Token usage tracking
 - Cost calculation
 
-### 2. Lifecycle Callbacks
+### 2. API Key Management
+Shows how to configure API keys for external tools in the AgentController.
+
+```bash
+node examples/api-key-management.js
+```
+
+Features:
+- Configure API keys in controller options
+- Set/get API keys dynamically
+- Three-tier priority system (direct → controller → environment)
+- Automatic fallback to environment variables
+
+### 3. Lifecycle Callbacks
 Shows how to use lifecycle hooks to monitor and control agent behavior.
 
 ```bash
@@ -38,7 +51,7 @@ Features:
 - `beforeTool` callback - runs before tool execution
 - `afterTool` callback - runs after tool completion
 
-### 3. Tool Confirmation (HITL)
+### 4. Tool Confirmation (HITL)
 Implements human-in-the-loop confirmation for dangerous operations.
 
 ```bash
@@ -50,7 +63,7 @@ Features:
 - Safety for destructive operations
 - Custom confirmation messages
 
-### 4. Session Management
+### 5. Session Management
 Demonstrates persistent session state across multiple turns.
 
 ```bash
@@ -62,7 +75,7 @@ Features:
 - Conversation history persistence
 - Multi-turn conversations
 
-### 5. Multi-Agent System
+### 6. Multi-Agent System
 Shows agent coordination and handoffs between specialized agents.
 
 ```bash

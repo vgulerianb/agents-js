@@ -11,23 +11,31 @@ const controller = new AgentController(client);
 const agent = new Agent({
   name: "CallbackAgent",
   model: "gpt-4o-mini",
-  instructions: "You are a helpful assistant with access to time and calculator tools.",
+  instructions:
+    "You are a helpful assistant with access to time and calculator tools.",
   functions: [getCurrentTime, calculate],
-  
+
   beforeModel: async ({ messages }) => {
-    console.log("\n[beforeModel] About to call model with", messages.length, "messages");
+    console.log(
+      "\n[beforeModel] About to call model with",
+      messages.length,
+      "messages"
+    );
   },
-  
+
   afterModel: async ({ response }) => {
     console.log("[afterModel] Model responded");
   },
-  
+
   beforeTool: async (toolName, args) => {
     console.log(`[beforeTool] Executing ${toolName} with args:`, args);
   },
-  
+
   afterTool: async (toolName, args, result) => {
-    console.log(`[afterTool] ${toolName} completed with result:`, result.value.substring(0, 50));
+    console.log(
+      `[afterTool] ${toolName} completed with result:`,
+      result.value.substring(0, 50)
+    );
   },
 });
 
@@ -45,4 +53,3 @@ async function main() {
 }
 
 main().catch(console.error);
-

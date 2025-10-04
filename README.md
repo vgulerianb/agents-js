@@ -27,7 +27,13 @@ const { Agent, AgentController } = require("agents-js");
 const { serperSearch } = require("agents-js/tools");
 
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-const controller = new AgentController(client);
+
+const controller = new AgentController(client, {
+  apiKeys: {
+    serper: process.env.SERPER_API_KEY,
+    firecrawl: process.env.FIRECRAWL_API_KEY,
+  },
+});
 
 const agent = new Agent({
   name: "SearchAssistant",
@@ -48,7 +54,11 @@ console.log(`Cost: $${response.cost.toFixed(4)}`);
 ### Web Tools
 
 ```javascript
-const { serperSearch, firecrawlScrape, firecrawlCrawl } = require("agents-js/tools");
+const {
+  serperSearch,
+  firecrawlScrape,
+  firecrawlCrawl,
+} = require("agents-js/tools");
 
 serperSearch({ query: "AI agents 2025", apiKey: "..." });
 firecrawlScrape({ url: "https://example.com", apiKey: "..." });
@@ -57,7 +67,13 @@ firecrawlScrape({ url: "https://example.com", apiKey: "..." });
 ### Math Tools
 
 ```javascript
-const { calculate, add, subtract, multiply, divide } = require("agents-js/tools");
+const {
+  calculate,
+  add,
+  subtract,
+  multiply,
+  divide,
+} = require("agents-js/tools");
 
 calculate({ expression: "25 * 48 + 100" });
 add({ a: 5, b: 10 });
@@ -75,6 +91,27 @@ formatDate({ timestamp: 1234567890000, format: "iso" });
 
 ## Advanced Features
 
+### API Key Management
+
+Configure API keys for external tools in one place:
+
+```javascript
+const controller = new AgentController(client, {
+  apiKeys: {
+    serper: "your-serper-key",
+    firecrawl: "your-firecrawl-key",
+  },
+});
+
+controller.setApiKey("serper", "new-key");
+const key = controller.getApiKey("serper");
+```
+
+**API Key Priority** (highest to lowest):
+1. Direct parameter in tool call: `serperSearch({ query: "...", apiKey: "key" })`
+2. AgentController configured keys
+3. Environment variables (`SERPER_API_KEY`, `FIRECRAWL_API_KEY`)
+
 ### Lifecycle Callbacks
 
 Hook into the agent execution flow:
@@ -84,20 +121,20 @@ const agent = new Agent({
   name: "Assistant",
   instructions: "You are helpful.",
   functions: [myTool],
-  
+
   beforeModel: async ({ messages, contextVariables }) => {
     console.log("About to call model");
   },
-  
+
   afterModel: async ({ response }) => {
     console.log("Model responded");
   },
-  
+
   beforeTool: async (toolName, args, context) => {
     console.log(`Executing ${toolName}`);
     return true;
   },
-  
+
   afterTool: async (toolName, args, result, context) => {
     console.log(`${toolName} completed`);
   },
@@ -258,10 +295,10 @@ function fetchWeather({ city }) {
    * @param {string} city - City name to get weather for
    * @description Get current weather for a city
    */
-  
+
   const temp = Math.floor(Math.random() * 30) + 10;
-  return new Result({ 
-    value: `The temperature in ${city} is ${temp}°C` 
+  return new Result({
+    value: `The temperature in ${city} is ${temp}°C`,
   });
 }
 
@@ -296,11 +333,26 @@ new Agent({
 ```javascript
 new AgentController(client, {
   confirmationHandler: async (toolName, args, message) => boolean,
-})
+  apiKeys: {
+    serper: "key",
+    firecrawl: "key",
+  },
+});
 
-controller.run(agent, messages, contextVariables, modelOverride, stream, debug, maxTurns, executeTools)
-controller.getTokenUsage()
-controller.resetTokenUsage()
+controller.run(
+  agent,
+  messages,
+  contextVariables,
+  modelOverride,
+  stream,
+  debug,
+  maxTurns,
+  executeTools
+);
+controller.setApiKey(service, key);
+controller.getApiKey(service);
+controller.getTokenUsage();
+controller.resetTokenUsage();
 ```
 
 ### Result
@@ -310,7 +362,7 @@ new Result({
   value: string,
   agent: Agent | null,
   contextVariables: object,
-})
+});
 ```
 
 ### Response
@@ -330,6 +382,7 @@ new Result({
 See the [examples directory](./examples) for complete working examples:
 
 - [Web Search Agent](./examples/web-search-agent.js)
+- [API Key Management](./examples/api-key-management.js)
 - [Lifecycle Callbacks](./examples/lifecycle-callbacks.js)
 - [Tool Confirmation](./examples/tool-confirmation.js)
 - [Session Management](./examples/session-management.js)
