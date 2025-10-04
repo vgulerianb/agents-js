@@ -5,7 +5,9 @@ function firecrawlScrape({ url, context_variables }) {
    * @param {string} url - The URL to scrape
    * @description Scrape web pages using Firecrawl.dev API
    */
-  const key = context_variables?._controller?.getApiKey("firecrawl") || process.env.FIRECRAWL_API_KEY;
+  const key =
+    context_variables?._controller?.getApiKey("firecrawl") ||
+    process.env.FIRECRAWL_API_KEY;
 
   if (!key) {
     return new Result({
@@ -57,7 +59,9 @@ function firecrawlCrawl({ url, limit = 10, context_variables }) {
    * @param {number} limit - Maximum number of pages to crawl (default: 10)
    * @description Crawl multiple pages from a website using Firecrawl.dev v2 API
    */
-  const key = context_variables?._controller?.getApiKey("firecrawl") || process.env.FIRECRAWL_API_KEY;
+  const key =
+    context_variables?._controller?.getApiKey("firecrawl") ||
+    process.env.FIRECRAWL_API_KEY;
 
   if (!key) {
     return new Result({

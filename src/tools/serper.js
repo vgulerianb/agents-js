@@ -5,14 +5,18 @@ function serperSearch({ query, context_variables }) {
    * @param {string} query - The search query
    * @description Search the web using Serper.dev API with automatic fallback to Firecrawl
    */
-  const key = context_variables?._controller?.getApiKey("serper") || process.env.SERPER_API_KEY;
+  const key =
+    context_variables?._controller?.getApiKey("serper") ||
+    process.env.SERPER_API_KEY;
 
-  const firecrawlKey = context_variables?._controller?.getApiKey("firecrawl") ||
-                       process.env.FIRECRAWL_API_KEY;
+  const firecrawlKey =
+    context_variables?._controller?.getApiKey("firecrawl") ||
+    process.env.FIRECRAWL_API_KEY;
 
   if (!key && !firecrawlKey) {
     return new Result({
-      value: "Error: No API keys found for web search. Set SERPER_API_KEY or FIRECRAWL_API_KEY environment variables or configure keys in AgentController.",
+      value:
+        "Error: No API keys found for web search. Set SERPER_API_KEY or FIRECRAWL_API_KEY environment variables or configure keys in AgentController.",
     });
   }
 
@@ -58,7 +62,10 @@ function serperSearch({ query, context_variables }) {
       // Fallback to Firecrawl if Serper fails
       if (firecrawlKey) {
         try {
-          const fallbackResults = await fallbackToFirecrawl(query, firecrawlKey);
+          const fallbackResults = await fallbackToFirecrawl(
+            query,
+            firecrawlKey
+          );
           return fallbackResults;
         } catch (fallbackError) {
           return new Result({
@@ -76,7 +83,9 @@ function serperSearch({ query, context_variables }) {
 async function fallbackToFirecrawl(query, firecrawlKey) {
   // Use Firecrawl to search by scraping Google or similar search results
   // For demo purposes, we'll search for the query on a search engine and scrape results
-  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(
+    query
+  )}`;
 
   return fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
@@ -98,17 +107,22 @@ async function fallbackToFirecrawl(query, firecrawlKey) {
         const results = [];
 
         // Look for search result snippets in the markdown
-        const lines = content.split('\n');
+        const lines = content.split("\n");
         let currentResult = null;
 
         for (const line of lines) {
-          if (line.includes('**') && line.length < 100) {
+          if (line.includes("**") && line.length < 100) {
             // This might be a title
             if (currentResult) {
               results.push(currentResult);
             }
-            currentResult = { title: line.replace(/\*\*/g, ''), snippet: '' };
-          } else if (currentResult && line.trim() && !line.startsWith('[') && !line.startsWith('http')) {
+            currentResult = { title: line.replace(/\*\*/g, ""), snippet: "" };
+          } else if (
+            currentResult &&
+            line.trim() &&
+            !line.startsWith("[") &&
+            !line.startsWith("http")
+          ) {
             // This might be a snippet
             currentResult.snippet = line.trim();
           }
@@ -124,13 +138,17 @@ async function fallbackToFirecrawl(query, firecrawlKey) {
           });
 
           return new Result({
-            value: `Web search results (via Firecrawl):\n\n${formattedResults.join('\n\n')}`
+            value: `Web search results (via Firecrawl):\n\n${formattedResults.join(
+              "\n\n"
+            )}`,
           });
         }
       }
 
       return new Result({
-        value: `Firecrawl fallback failed: ${data.error || "No content extracted"}`,
+        value: `Firecrawl fallback failed: ${
+          data.error || "No content extracted"
+        }`,
       });
     })
     .catch((error) => {
@@ -141,4 +159,3 @@ async function fallbackToFirecrawl(query, firecrawlKey) {
 }
 
 module.exports = { serperSearch };
-
