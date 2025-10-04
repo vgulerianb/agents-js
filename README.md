@@ -1,10 +1,10 @@
 # agents-js
 
-A powerful and flexible JavaScript library for building intelligent AI agents with OpenAI's GPT models. Features include multi-agent orchestration, pre-built tools, lifecycle callbacks, session management, token tracking, and human-in-the-loop confirmations.
+A powerful and flexible JavaScript library for building intelligent AI agents with OpenAI's GPT models. Features include automatic multi-agent orchestration, pre-built tools, lifecycle callbacks, session management, token tracking, and human-in-the-loop confirmations.
 
 ## ✨ Features
 
-- 🤖 **Multi-Agent Orchestration** - Coordinate multiple specialized agents
+- 🤖 **Automatic Multi-Agent Orchestration** - Seamless agent transfers with built-in `transferToAgent`
 - 🛠️ **Pre-built Tools** - Web search, scraping, calculator, datetime, and more
 - 🔄 **Lifecycle Callbacks** - Hook into agent execution flow
 - 💾 **Session Management** - Persist conversation state
@@ -12,6 +12,7 @@ A powerful and flexible JavaScript library for building intelligent AI agents wi
 - ✋ **Human-in-the-Loop** - Confirm dangerous operations
 - 📝 **TypeScript Support** - Full type definitions included
 - 🌊 **Streaming** - Real-time response streaming
+- 🔑 **Centralized API Key Management** - Automatic fallback between services
 
 ## Installation
 
@@ -216,9 +217,9 @@ console.log(`Total cost: $${response.cost.toFixed(4)}`);
 controller.resetTokenUsage();
 ```
 
-### Multi-Agent Systems
+### Automatic Multi-Agent Systems
 
-Create specialized agents that work together:
+Create specialized agents that automatically transfer to each other:
 
 ```javascript
 const searchAgent = new Agent({
@@ -235,24 +236,24 @@ const mathAgent = new Agent({
   description: "Expert at mathematical operations",
 });
 
-function transferToSearch() {
-  return new Result({ agent: searchAgent, value: "Transferring..." });
-}
-
-function transferToMath() {
-  return new Result({ agent: mathAgent, value: "Transferring..." });
-}
-
 const coordinator = new Agent({
   name: "Coordinator",
-  instructions: "Route requests to the appropriate specialist.",
-  functions: [transferToSearch, transferToMath],
+  instructions: `Route requests to the appropriate specialist:
+  - For search questions → transfer to "SearchSpecialist"
+  - For math questions → transfer to "MathSpecialist"`,
+  functions: [], // transferToAgent is automatically added
   subAgents: [searchAgent, mathAgent],
 });
 
 const response = await controller.run(coordinator, messages);
 console.log("Active agent:", response.agent.name);
 ```
+
+**Key Benefits:**
+- No need to manually create `transferToAgent` functions
+- Automatic agent discovery and registration
+- Built-in error handling for invalid agent names
+- Seamless context transfer between agents
 
 ### Streaming Responses
 
@@ -394,27 +395,62 @@ new Result({
 }
 ```
 
-## Examples
+## Usage Examples
 
-See the [examples directory](./examples) for complete working examples:
+### Basic Agent with Web Search
 
-**Core Features:**
+```javascript
+const agent = new Agent({
+  name: "ResearchAssistant",
+  model: "gpt-4o-mini",
+  instructions: "You are a research assistant with web search capabilities.",
+  functions: [serperSearch],
+});
 
-- [Web Search Agent](./examples/web-search-agent.js) - Basic web search with fallback
-- [API Key Management](./examples/api-key-management.js) - Centralized API key configuration
-- [Lifecycle Callbacks](./examples/lifecycle-callbacks.js) - Agent execution hooks
-- [Tool Confirmation](./examples/tool-confirmation.js) - Human-in-the-loop operations
-- [Session Management](./examples/session-management.js) - Persistent conversation state
-- [Multi-Agent System](./examples/multi-agent.js) - Agent coordination
-- [Multi-Agent Context](./examples/multi-agent-context.js) - Context-aware multi-agent conversations
+const response = await controller.run(agent, [
+  { role: "user", content: "What are the latest developments in AI?" }
+]);
+```
 
-**Practical Applications:**
+### Multi-Agent System with Automatic Transfers
 
-- [Weather Assistant](./examples/weather-assistant.js) - Weather research and calculations
-- [Research Assistant](./examples/research-assistant.js) - Comprehensive research tasks
-- [Productivity Assistant](./examples/productivity-assistant.js) - Business and productivity tools
-- [Educational Assistant](./examples/educational-assistant.js) - Learning and education
-- [Combined Tools](./examples/combined-tools.js) - Complex multi-tool scenarios
+```javascript
+const weatherAgent = new Agent({
+  name: "WeatherSpecialist",
+  instructions: "You specialize in weather information.",
+  functions: [serperSearch],
+});
+
+const timeAgent = new Agent({
+  name: "TimeSpecialist", 
+  instructions: "You specialize in time and timezone information.",
+  functions: [getCurrentTime],
+});
+
+const coordinator = new Agent({
+  name: "Assistant",
+  instructions: "Route weather questions to WeatherSpecialist, time questions to TimeSpecialist.",
+  functions: [], // transferToAgent automatically added
+  subAgents: [weatherAgent, timeAgent],
+});
+
+// Agents automatically transfer based on user queries
+const response = await controller.run(coordinator, [
+  { role: "user", content: "What's the weather in New York?" }
+]);
+```
+
+### Session Management
+
+```javascript
+const session = new Session();
+await session.set("user_preferences", { theme: "dark", language: "en" });
+
+const response = await controller.run(agent, messages, {
+  session: session,
+  user_preferences: await session.get("user_preferences")
+});
+```
 
 ## Environment Variables
 
@@ -479,7 +515,6 @@ Vikrant Guleria
 
 - [GitHub Repository](https://github.com/vgulerianb/agents-js)
 - [npm Package](https://www.npmjs.com/package/agents-js)
-- [Examples](./examples)
 
 ---
 
