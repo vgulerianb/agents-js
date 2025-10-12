@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+
+const fs = require("fs");
+const path = require("path");
+const { spawn } = require("child_process");
+
+// Parse command line arguments
+const args = process.argv.slice(2);
+const uiIndex = args.indexOf("--ui");
+const helpIndex = args.indexOf("--help");
+
+if (helpIndex !== -1 || args.length === 0) {
+  console.log(`
+🤖 agents-js CLI Tool
+
+Usage:
+  npx agents-js --ui <filepath>    Launch web UI for agent testing
+  npx agents-js --help             Show this help message
+
+Examples:
+  npx agents-js --ui ./my-agent.js
+  npx agents-js --ui ./examples/basic-agent.js
+  npx agents-js --ui ./examples/subagents-parallel.js
+
+The UI will:
+- Load all agents from the specified file
+- Provide a chat interface to interact with agents
+- Show detailed logs of agent usage and tool calls
+- Allow setting environment variables
+- Display token usage and costs
+`);
+  process.exit(0);
+}
+
+if (uiIndex === -1 || uiIndex === args.length - 1) {
+  console.error("❌ Error: --ui requires a file path");
+  console.log("Usage: npx agents-js --ui <filepath>");
+  process.exit(1);
+}
+
+const filePath = args[uiIndex + 1];
+
+// Check if file exists
+if (!fs.existsSync(filePath)) {
+  console.error(`❌ Error: File not found: ${filePath}`);
+  process.exit(1);
+}
+
+// Check if it's a JavaScript file
+if (!filePath.endsWith(".js")) {
+  console.error("❌ Error: File must be a JavaScript file (.js)");
+  process.exit(1);
+}
+
+console.log(`🚀 Launching agents-js UI for: ${filePath}`);
+
+// Start the UI server
+const serverPath = path.join(__dirname, "..", "ui", "server.js");
+const server = spawn("node", [serverPath, filePath], {
+  stdio: "inherit",
+  cwd: path.join(__dirname, ".."),
+});
+
+server.on("close", (code) => {
+  console.log(`\n👋 agents-js UI closed with code ${code}`);
+});
+
+server.on("error", (err) => {
+  console.error("❌ Error starting UI server:", err.message);
+  process.exit(1);
+});
+
+// Handle Ctrl+C
+process.on("SIGINT", () => {
+  console.log("\n🛑 Shutting down agents-js UI...");
+  server.kill("SIGINT");
+  process.exit(0);
+});

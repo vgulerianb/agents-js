@@ -250,6 +250,7 @@ console.log("Active agent:", response.agent.name);
 ```
 
 **Key Benefits:**
+
 - No need to manually create `transferToAgent` functions
 - Automatic agent discovery and registration
 - Built-in error handling for invalid agent names
@@ -408,7 +409,7 @@ const agent = new Agent({
 });
 
 const response = await controller.run(agent, [
-  { role: "user", content: "What are the latest developments in AI?" }
+  { role: "user", content: "What are the latest developments in AI?" },
 ]);
 ```
 
@@ -422,25 +423,44 @@ const weatherAgent = new Agent({
 });
 
 const timeAgent = new Agent({
-  name: "TimeSpecialist", 
+  name: "TimeSpecialist",
   instructions: "You specialize in time and timezone information.",
   functions: [getCurrentTime],
 });
 
 const coordinator = new Agent({
   name: "Assistant",
-  instructions: "Route weather questions to WeatherSpecialist, time questions to TimeSpecialist.",
+  instructions:
+    "Route weather questions to WeatherSpecialist, time questions to TimeSpecialist.",
   functions: [], // transferToAgent automatically added
   subAgents: [weatherAgent, timeAgent],
 });
 
 // Agents automatically transfer based on user queries
 const response = await controller.run(coordinator, [
-  { role: "user", content: "What's the weather in New York?" }
+  { role: "user", content: "What's the weather in New York?" },
 ]);
 ```
 
-### Session Management
+### Web UI for Testing
+
+Launch an interactive web interface for testing your agents:
+
+```bash
+npx agents-js --ui ./my-agents.js
+```
+
+The UI provides:
+
+- **Modern Design**: Clean, professional interface inspired by leading developer tools
+- **Interactive Chat**: Seamless conversation with your agents
+- **Real-time Environment Management**: Set API keys and configuration on-the-fly
+- **Detailed Analytics**: Track agent usage, tool calls, and performance metrics
+- **Token Usage Tracking**: Monitor costs and usage in real-time
+- **Session Management**: Persistent chat history and context
+- **Responsive Layout**: Works perfectly on desktop and mobile devices
+
+## Session Management
 
 ```javascript
 const session = new Session();
@@ -448,7 +468,7 @@ await session.set("user_preferences", { theme: "dark", language: "en" });
 
 const response = await controller.run(agent, messages, {
   session: session,
-  user_preferences: await session.get("user_preferences")
+  user_preferences: await session.get("user_preferences"),
 });
 ```
 

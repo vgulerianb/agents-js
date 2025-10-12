@@ -1,9 +1,12 @@
 {
   "name": "agents-js",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A versatile JavaScript library for designing and managing intelligent agents capable of interacting with AI-driven chat models, leveraging OpenAI's GPT for dynamic conversations and task automation.",
   "main": "src/index.js",
   "types": "index.d.ts",
+  "bin": {
+    "agents-js": "./bin/agents-js"
+  },
   "exports": {
     ".": {
       "require": "./src/index.js",
@@ -50,10 +53,13 @@
   "license": "MIT",
   "dependencies": {
     "dotenv": "^16.4.5",
+    "express": "^4.21.2",
     "openai": "^4.71.1"
   },
   "files": [
     "src/",
+    "bin/",
+    "ui/",
     "index.d.ts",
     "README.md",
     "LICENSE",
