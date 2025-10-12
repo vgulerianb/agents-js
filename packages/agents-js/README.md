@@ -235,8 +235,6 @@ const controller = new AgentController(client, {
 Test your agents interactively with the playground:
 
 ```bash
-# Install playground globally
-npm install -g agents-playground
 
 # Run with your agents file
 npx agents-playground ./my-agents.js
