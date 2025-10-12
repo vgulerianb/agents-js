@@ -6,8 +6,8 @@ const {
   Result,
   Session,
   ToolConfirmation,
-} = require("../src/index");
-const { serperSearch, calculate } = require("../src/tools");
+} = require("agents-js");
+const { serperSearch, calculate } = require("agents-js/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -184,5 +184,8 @@ async function runExample() {
     console.log("- Valid OpenAI endpoint configured");
   }
 }
+
+// Export the agent for the UI
+module.exports = { agent };
 
 runExample();

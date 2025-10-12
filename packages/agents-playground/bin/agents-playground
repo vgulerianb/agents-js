@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+
+const fs = require("fs");
+const path = require("path");
+const { spawn } = require("child_process");
+
+// Parse command line arguments
+const args = process.argv.slice(2);
+const helpIndex = args.indexOf("--help");
+const helpShortIndex = args.indexOf("-h");
+
+if (helpIndex !== -1 || helpShortIndex !== -1 || args.length === 0) {
+  console.log(`
+🎮 agents-playground - Interactive UI for agents-js
+
+Usage:
+  npx agents-playground <filepath>    Launch web UI for agent testing
+  npx agents-playground --help        Show this help message
+
+Examples:
+  npx agents-playground ./my-agent.js
+  npx agents-playground ./examples/basic-agent.js
+  npx agents-playground ./examples/subagents-parallel.js
+
+The playground will:
+- Load all agents from the specified file
+- Provide a chat interface to interact with agents
+- Show detailed logs of agent usage and tool calls
+- Allow setting environment variables
+- Display token usage and costs
+- Enable agent selection and switching
+
+Note: Your agent file must export agents via module.exports
+`);
+  process.exit(0);
+}
+
+const filePath = args[0];
+
+// Resolve to absolute path from current working directory
+const absoluteFilePath = path.resolve(process.cwd(), filePath);
+
+// Check if file exists
+if (!fs.existsSync(absoluteFilePath)) {
+  console.error(`❌ Error: File not found: ${absoluteFilePath}`);
+  process.exit(1);
+}
+
+// Check if it's a JavaScript file
+if (!absoluteFilePath.endsWith(".js")) {
+  console.error("❌ Error: File must be a JavaScript file (.js)");
+  process.exit(1);
+}
+
+console.log(`🎮 Launching agents-playground for: ${filePath}`);
+
+// Start the UI server
+const serverPath = path.join(__dirname, "..", "ui", "server.js");
+const server = spawn("node", [serverPath, absoluteFilePath], {
+  stdio: "inherit",
+  cwd: path.join(__dirname, ".."),
+  env: { ...process.env, USER_CWD: process.cwd() },
+});
+
+server.on("close", (code) => {
+  console.log(`\n👋 agents-playground closed with code ${code}`);
+});
+
+server.on("error", (err) => {
+  console.error("❌ Error starting playground server:", err.message);
+  process.exit(1);
+});
+
+// Handle Ctrl+C
+process.on("SIGINT", () => {
+  console.log("\n🛑 Shutting down agents-playground...");
+  server.kill("SIGINT");
+  process.exit(0);
+});

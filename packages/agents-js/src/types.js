@@ -47,6 +47,8 @@ class Agent {
     this.afterTool = afterTool;
     this.subAgents = subAgents;
     this.description = description;
+    // Store original sub-agents for UI display (before auto-sync)
+    this._originalSubAgents = [...subAgents];
   }
 }
 
@@ -65,7 +67,12 @@ class Result {
   /**
    * @param {ResultConfig} config - Result configuration
    */
-  constructor({ value = "", agent = null, agentName = null, contextVariables = {} } = {}) {
+  constructor({
+    value = "",
+    agent = null,
+    agentName = null,
+    contextVariables = {},
+  } = {}) {
     this.value = value;
     this.agent = agent;
     this.agentName = agentName;
@@ -77,7 +84,6 @@ class Result {
  * @typedef {Object} TokenUsage
  * @property {number} totalInputTokens - Total input tokens used
  * @property {number} totalOutputTokens - Total output tokens used
- * @property {number} totalCost - Total cost in USD
  */
 
 /**
@@ -86,7 +92,6 @@ class Result {
  * @property {Agent|null} [agent=null] - Active agent
  * @property {Object} [contextVariables={}] - Context variables
  * @property {TokenUsage|null} [tokenUsage=null] - Token usage statistics
- * @property {number|null} [cost=null] - Cost in USD
  */
 
 /**
@@ -101,13 +106,11 @@ class Response {
     agent = null,
     contextVariables = {},
     tokenUsage = null,
-    cost = null,
   } = {}) {
     this.messages = messages;
     this.agent = agent;
     this.contextVariables = contextVariables;
     this.tokenUsage = tokenUsage;
-    this.cost = cost;
   }
 }
 

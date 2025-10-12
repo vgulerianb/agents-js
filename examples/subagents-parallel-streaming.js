@@ -6,8 +6,8 @@ const {
   Result,
   Session,
   ToolConfirmation,
-} = require("../src/index");
-const { serperSearch, getCurrentTime } = require("../src/tools");
+} = require("agents-js");
+const { serperSearch, getCurrentTime } = require("agents-js/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,

@@ -9,14 +9,6 @@ const {
 const { debugPrint, mergeChunk, functionToJson } = require("./utils");
 const CTX_VARS_NAME = "context_variables";
 
-const TOKEN_COSTS = {
-  "gpt-4": { input: 0.03, output: 0.06 },
-  "gpt-4-turbo": { input: 0.01, output: 0.03 },
-  "gpt-4o": { input: 0.005, output: 0.015 },
-  "gpt-4o-mini": { input: 0.00015, output: 0.0006 },
-  "gpt-3.5-turbo": { input: 0.0005, output: 0.0015 },
-};
-
 /**
  * @typedef {Object} AgentControllerOptions
  * @property {Function} [confirmationHandler] - Handler for tool confirmation prompts
@@ -38,10 +30,10 @@ class AgentController {
     this.tokenUsage = {
       totalInputTokens: 0,
       totalOutputTokens: 0,
-      totalCost: 0,
     };
     this.registeredAgents = new Set();
     this.createTransferFunction();
+    this.enableLogging = options.enableLogging !== false; // Default to true
   }
 
   /**
@@ -107,6 +99,34 @@ class AgentController {
         this.registeredAgents.add(subAgent);
       });
     }
+
+    // Automatically add all registered agents as sub-agents to enable seamless handoffs
+    this.syncSubAgents();
+  }
+
+  /**
+   * Sync all registered agents as sub-agents for better handoffs
+   * This allows any agent to transfer to any other registered agent
+   */
+  syncSubAgents() {
+    const allAgents = Array.from(this.registeredAgents);
+
+    allAgents.forEach((agent) => {
+      // Get all other agents (excluding the agent itself)
+      const otherAgents = allAgents.filter((a) => a !== agent);
+
+      // Initialize subAgents array if it doesn't exist
+      if (!agent.subAgents) {
+        agent.subAgents = [];
+      }
+
+      // Add agents that aren't already in subAgents
+      otherAgents.forEach((otherAgent) => {
+        if (!agent.subAgents.some((sa) => sa.name === otherAgent.name)) {
+          agent.subAgents.push(otherAgent);
+        }
+      });
+    });
   }
 
   /**
@@ -130,39 +150,18 @@ class AgentController {
   }
 
   /**
-   * Calculate cost for token usage
-   * @param {string} model - Model name
-   * @param {number} inputTokens - Input token count
-   * @param {number} outputTokens - Output token count
-   * @returns {number} Cost in USD
-   */
-  calculateCost(model, inputTokens, outputTokens) {
-    const costs = TOKEN_COSTS[model] || TOKEN_COSTS["gpt-4o-mini"];
-    const inputCost = (inputTokens / 1000) * costs.input;
-    const outputCost = (outputTokens / 1000) * costs.output;
-    return inputCost + outputCost;
-  }
-
-  /**
    * Update token usage statistics
    * @param {string} model - Model name
    * @param {Object} usage - Usage object from API response
    * @returns {Object} Token usage details
    */
   updateTokenUsage(model, usage) {
-    const cost = this.calculateCost(
-      model,
-      usage.prompt_tokens || 0,
-      usage.completion_tokens || 0
-    );
     this.tokenUsage.totalInputTokens += usage.prompt_tokens || 0;
     this.tokenUsage.totalOutputTokens += usage.completion_tokens || 0;
-    this.tokenUsage.totalCost += cost;
     return {
       inputTokens: usage.prompt_tokens || 0,
       outputTokens: usage.completion_tokens || 0,
       totalTokens: usage.total_tokens || 0,
-      cost: cost,
     };
   }
 
@@ -173,7 +172,6 @@ class AgentController {
     this.tokenUsage = {
       totalInputTokens: 0,
       totalOutputTokens: 0,
-      totalCost: 0,
     };
   }
 
@@ -183,6 +181,28 @@ class AgentController {
    */
   getTokenUsage() {
     return { ...this.tokenUsage };
+  }
+
+  /**
+   * Log a message if logging is enabled
+   * @param {string} message - Message to log
+   * @param {string} [type='info'] - Log type (info, success, warning, error, transfer)
+   */
+  log(message, type = "info") {
+    if (!this.enableLogging) return;
+
+    const icons = {
+      info: "ℹ️",
+      success: "✅",
+      warning: "⚠️",
+      error: "❌",
+      transfer: "➡️",
+      tool: "🔧",
+      agent: "🤖",
+    };
+
+    const icon = icons[type] || "ℹ️";
+    console.log(`${icon} ${message}`);
   }
 
   async getChatCompletion(
@@ -378,6 +398,7 @@ class AgentController {
       }
 
       debugPrint(debug, `Processing tool call: ${name} with arguments`, args);
+      this.log(`Calling tool: ${name}`, "tool");
 
       let funcToCall = functionMap[name];
       let requiresConfirmation = false;
@@ -452,6 +473,10 @@ class AgentController {
       };
 
       if (result.agent) {
+        this.log(
+          `Transferring from ${agent.name} to ${result.agent.name}`,
+          "transfer"
+        );
         partialResponse.agent = result.agent;
       }
 
@@ -462,6 +487,10 @@ class AgentController {
           (a) => a.name === result.agentName
         );
         if (targetAgent) {
+          this.log(
+            `Transferring from ${agent.name} to ${targetAgent.name}`,
+            "transfer"
+          );
           partialResponse.agent = targetAgent;
         }
       }
@@ -488,7 +517,7 @@ class AgentController {
     }
     agent.instructions =
       agent.instructions +
-      `\n\nYou MUST use the transferToAgent function if you need to transfer to a different agent. Available agents: ${Array.from(
+      `\n\nIMPORTANT: When you need to transfer to another agent, you MUST call the transferToAgent function immediately. DO NOT just say you will transfer - actually call the function. Available agents: ${Array.from(
         this.registeredAgents
       )
         .map((a) => a.name)
@@ -637,7 +666,7 @@ class AgentController {
     }
     agent.instructions =
       agent.instructions +
-      `\n\nYou MUST use the transferToAgent function if you need to transfer to a different agent. Available agents: ${Array.from(
+      `\n\nIMPORTANT: When you need to transfer to another agent, you MUST call the transferToAgent function immediately. DO NOT just say you will transfer - actually call the function. Available agents: ${Array.from(
         this.registeredAgents
       )
         .map((a) => a.name)
@@ -659,6 +688,8 @@ class AgentController {
     const ctx = { ...contextVariables };
     const history = [...messages];
     const initLen = messages.length;
+
+    this.log(`Starting with agent: ${activeAgent.name}`, "agent");
 
     while (history.length - initLen < maxTurns && activeAgent) {
       const completion = await this.getChatCompletion(
@@ -711,7 +742,6 @@ class AgentController {
       agent: activeAgent,
       contextVariables: ctx,
       tokenUsage: tokenUsage,
-      cost: tokenUsage.totalCost,
     });
   }
 }

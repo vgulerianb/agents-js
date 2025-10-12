@@ -1,7 +1,7 @@
 require("dotenv").config();
 const OpenAI = require("openai");
-const { Agent, AgentController, Result } = require("../src/index");
-const { serperSearch, calculate, getCurrentTime } = require("../src/tools");
+const { Agent, AgentController, Result } = require("agents-js");
+const { serperSearch, calculate, getCurrentTime } = require("agents-js/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -154,5 +154,8 @@ async function runExample() {
   console.log("- SERPER_API_KEY set in .env (for weather examples)");
   console.log("- Valid OpenAI endpoint configured");
 }
+
+// Export the agents for the UI
+module.exports = { weatherAgent, mathAgent, timeAgent, coordinator };
 
 runExample();

@@ -2,11 +2,26 @@
 
 This directory contains practical examples demonstrating the key features of `agents-js`.
 
+**All examples are compatible with the web UI!** Simply run:
+
+```bash
+npx agents-playground ./examples/[example-name].js
+```
+
+For example:
+
+```bash
+npx agents-playground ./examples/basic-agent.js
+npx agents-playground ./examples/multi-agent-system.js
+npx agents-playground ./examples/subagents-parallel.js
+```
+
 ## Prerequisites
 
 Before running the examples, make sure you have:
 
 1. **Environment Variables**: Create a `.env` file in the project root:
+
    ```env
    # OpenAI Configuration (or compatible endpoint)
    OPENAI_API_KEY=your-api-key
@@ -37,6 +52,7 @@ node examples/basic-agent.js
 ```
 
 **Features Shown:**
+
 - Custom tool creation with JSDoc annotations
 - Multiple tool integration
 - Conversation flow with follow-up questions
@@ -56,6 +72,7 @@ node examples/multi-agent-system.js
 ```
 
 **Features Shown:**
+
 - Automatic `transferToAgent` functionality
 - Specialized agent creation
 - Custom tool integration (`analyzeWeatherData`)
@@ -76,6 +93,7 @@ node examples/advanced-features.js
 ```
 
 **Features Shown:**
+
 - `Session` class for data persistence
 - `ToolConfirmation` for email operations
 - Lifecycle callbacks (`beforeModel`, `afterModel`, `beforeTool`, `afterTool`)
@@ -97,6 +115,7 @@ node examples/subagents-parallel.js
 ```
 
 **Features Shown:**
+
 - 4 specialized agents (Movie, Invitation, Scheduling, Time)
 - 6 custom tools with proper JSDoc annotations
 - Automatic agent transfers without manual setup
@@ -107,6 +126,7 @@ node examples/subagents-parallel.js
 ## Key Concepts Demonstrated
 
 ### Custom Tools
+
 All examples show how to create custom tools with proper JSDoc annotations:
 
 ```javascript
@@ -120,6 +140,7 @@ function myCustomTool({ parameter }) {
 ```
 
 ### Automatic Multi-Agent Transfers
+
 The multi-agent example shows how agents automatically transfer to each other:
 
 ```javascript
@@ -132,6 +153,7 @@ const coordinator = new Agent({
 ```
 
 ### Session Management
+
 Persistent data across conversations:
 
 ```javascript
@@ -141,13 +163,14 @@ const preferences = await session.get("user_preferences");
 ```
 
 ### Tool Confirmation
+
 Require user confirmation for sensitive operations:
 
 ```javascript
 new ToolConfirmation({
   tool: sendEmail,
   message: "⚠️ Confirm sending email?",
-})
+});
 ```
 
 ## Running Examples
@@ -171,6 +194,7 @@ node examples/subagents-parallel.js
 ## Expected Output
 
 Each example will show:
+
 - 🤖 Agent responses
 - 💰 Cost tracking
 - 🔄 Lifecycle callback messages (in advanced example)

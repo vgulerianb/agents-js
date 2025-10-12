@@ -6,8 +6,8 @@ const {
   Result,
   Session,
   ToolConfirmation,
-} = require("../src/index");
-const { serperSearch, getCurrentTime } = require("../src/tools");
+} = require("agents-js");
+const { serperSearch, getCurrentTime } = require("agents-js/tools");
 
 const client = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -403,5 +403,14 @@ async function runAllExamples() {
   console.log("- SERPER_API_KEY set in .env (for web search)");
   console.log("- Valid OpenAI endpoint configured");
 }
+
+// Export the agents for the UI
+module.exports = {
+  movieAgent,
+  invitationAgent,
+  schedulingAgent,
+  timeAgent,
+  coordinator,
+};
 
 runAllExamples();

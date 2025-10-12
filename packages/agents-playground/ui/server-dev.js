@@ -1,20 +1,23 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
+
+// Use local agents-js instead of npm package
+const agentsJsPath = path.resolve(__dirname, "../../../packages/agents-js/src");
 const {
   Agent,
   AgentController,
   Result,
   Session,
   ToolConfirmation,
-} = require("../src/index");
+} = require(path.join(agentsJsPath, "index.js"));
 const {
   serperSearch,
   firecrawlScrape,
   firecrawlSearch,
   calculate,
   getCurrentTime,
-} = require("../src/tools");
+} = require(path.join(agentsJsPath, "tools", "index.js"));
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -38,33 +41,30 @@ function loadAgents(filePath) {
     // Clear require cache to allow hot reloading
     delete require.cache[require.resolve(path.resolve(filePath))];
 
-    // Load the file
-    require(path.resolve(filePath));
+    // Load the file and capture its exports
+    const moduleExports = require(path.resolve(filePath));
 
-    // Try to extract agents from the global scope or module exports
+    // Try to extract agents from multiple sources
     const globalScope = global;
     const possibleAgents = {};
 
-    // Look for common agent variable names
-    const agentNames = [
-      "agent",
-      "coordinator",
-      "movieAgent",
-      "invitationAgent",
-      "schedulingAgent",
-      "timeAgent",
-      "weatherAgent",
-      "mathAgent",
-      "testAgent",
-    ];
+    // Check module.exports for agents
+    if (moduleExports && typeof moduleExports === "object") {
+      Object.keys(moduleExports).forEach((key) => {
+        const obj = moduleExports[key];
+        if (
+          obj &&
+          typeof obj === "object" &&
+          obj.name &&
+          obj.model &&
+          obj.instructions
+        ) {
+          possibleAgents[key] = obj;
+        }
+      });
+    }
 
-    agentNames.forEach((name) => {
-      if (globalScope[name]) {
-        possibleAgents[name] = globalScope[name];
-      }
-    });
-
-    // Also check if there are any objects that look like agents
+    // Also check if there are any objects that look like agents in global scope
     Object.keys(globalScope).forEach((key) => {
       const obj = globalScope[key];
       if (
@@ -72,7 +72,8 @@ function loadAgents(filePath) {
         typeof obj === "object" &&
         obj.name &&
         obj.model &&
-        obj.instructions
+        obj.instructions &&
+        !possibleAgents[key] // Don't override if already found
       ) {
         possibleAgents[key] = obj;
       }
@@ -104,6 +105,7 @@ function loadAgents(filePath) {
     return Object.keys(loadedAgents);
   } catch (error) {
     console.error("❌ Error loading agents:", error.message);
+    console.error(error.stack);
     return [];
   }
 }
@@ -114,7 +116,8 @@ function initializeController() {
 
   controller = new AgentController(
     new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY || "demo-key",
+      apiKey: process.env.OPENAI_API_KEY,
+      baseURL: process.env.OPENAI_BASE_URL || undefined,
     }),
     {
       apiKeys: {
@@ -133,7 +136,8 @@ function initializeController() {
 app.get("/api/agents", (req, res) => {
   res.json({
     agents: Object.keys(loadedAgents),
-    agentDetails: Object.entries(loadedAgents).map(([name, agent]) => ({
+    agentDetails: Object.entries(loadedAgents).map(([key, agent]) => ({
+      key: key,
       name: agent.name,
       model: agent.model,
       description: agent.description,
@@ -155,6 +159,7 @@ app.post("/api/env", (req, res) => {
   const { key, value } = req.body;
   if (key && value !== undefined) {
     process.env[key] = value;
+    initializeController(); // Re-initialize with new env vars
     console.log(`🔧 Environment variable updated: ${key}=${value}`);
     res.json({ success: true, message: `Updated ${key}` });
   } else {
@@ -180,17 +185,19 @@ app.get("/api/env", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const { message, context } = req.body;
+    const { message, context, agentKey } = req.body;
 
     if (!controller) {
       initializeController();
     }
 
-    // Find the first available agent (or use default)
+    // Find the selected agent or use the first available agent
     let selectedAgent = null;
     const agentKeys = Object.keys(loadedAgents);
 
-    if (agentKeys.length > 0) {
+    if (agentKey && loadedAgents[agentKey]) {
+      selectedAgent = loadedAgents[agentKey];
+    } else if (agentKeys.length > 0) {
       selectedAgent = loadedAgents[agentKeys[0]];
     } else {
       return res
@@ -258,6 +265,9 @@ app.post("/api/chat", async (req, res) => {
     res.json({
       response: response.messages[response.messages.length - 1].content,
       agent: response.agent.name,
+      agentKey: Object.keys(loadedAgents).find(
+        (key) => loadedAgents[key].name === response.agent.name
+      ),
       cost: response.cost,
       tokenUsage: response.tokenUsage,
       logId: detailedLogs.length - 1,
@@ -286,8 +296,12 @@ app.get("/", (req, res) => {
 const filePath = process.argv[2];
 if (!filePath) {
   console.error("❌ Error: No file path provided");
+  console.error("Usage: node server-dev.js <path-to-agent-file>");
   process.exit(1);
 }
+
+// Load .env if available
+require("dotenv").config({ path: path.resolve(__dirname, "../../../.env") });
 
 // Load agents and start server
 const agentNames = loadAgents(filePath);
@@ -295,7 +309,7 @@ initializeController();
 
 app.listen(PORT, () => {
   console.log(`
-🚀 agents-js UI Server Started!
+🎮 agents-playground Server Started (Development Mode)!
 
 📊 Loaded ${agentNames.length} agents: ${agentNames.join(", ")}
 

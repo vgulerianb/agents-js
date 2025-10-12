@@ -77,6 +77,7 @@ declare module "agents-js" {
       | null;
     subAgents: Agent[];
     description: string;
+    _originalSubAgents: Agent[];
 
     constructor(options?: AgentOptions);
   }
@@ -100,11 +101,9 @@ declare module "agents-js" {
   export interface TokenUsage {
     totalInputTokens: number;
     totalOutputTokens: number;
-    totalCost: number;
     inputTokens?: number;
     outputTokens?: number;
     totalTokens?: number;
-    cost?: number;
   }
 
   export interface ResponseOptions {
@@ -112,7 +111,6 @@ declare module "agents-js" {
     agent?: Agent | null;
     contextVariables?: Record<string, any>;
     tokenUsage?: TokenUsage | null;
-    cost?: number | null;
   }
 
   export class Response {
@@ -120,7 +118,6 @@ declare module "agents-js" {
     agent: Agent | null;
     contextVariables: Record<string, any>;
     tokenUsage: TokenUsage | null;
-    cost: number | null;
 
     constructor(options?: ResponseOptions);
   }
@@ -183,6 +180,7 @@ declare module "agents-js" {
         ) => Promise<boolean>)
       | null;
     apiKeys?: Record<string, string>;
+    enableLogging?: boolean;
   }
 
   export class AgentController {
@@ -196,20 +194,27 @@ declare module "agents-js" {
       | null;
     apiKeys: Record<string, string>;
     tokenUsage: TokenUsage;
+    enableLogging: boolean;
 
     constructor(client: any, options?: AgentControllerOptions);
 
     setApiKey(service: string, key: string): void;
     getApiKey(service: string): string | undefined;
 
-    calculateCost(
-      model: string,
-      inputTokens: number,
-      outputTokens: number
-    ): number;
     updateTokenUsage(model: string, usage: any): TokenUsage;
     resetTokenUsage(): void;
     getTokenUsage(): TokenUsage;
+    log(
+      message: string,
+      type?:
+        | "info"
+        | "success"
+        | "warning"
+        | "error"
+        | "transfer"
+        | "tool"
+        | "agent"
+    ): void;
 
     getChatCompletion(
       agent: Agent,
@@ -256,17 +261,11 @@ declare module "agents-js" {
 declare module "agents-js/tools" {
   import { Result } from "agents-js";
 
-  export function serperSearch(params: {
-    query: string;
-  }): Promise<Result>;
+  export function serperSearch(params: { query: string }): Promise<Result>;
 
-  export function firecrawlScrape(params: {
-    url: string;
-  }): Promise<Result>;
+  export function firecrawlScrape(params: { url: string }): Promise<Result>;
 
-  export function firecrawlSearch(params: {
-    query: string;
-  }): Promise<Result>;
+  export function firecrawlSearch(params: { query: string }): Promise<Result>;
 
   export function firecrawlCrawl(params: {
     url: string;
