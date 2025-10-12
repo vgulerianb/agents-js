@@ -250,7 +250,7 @@ The playground provides:
 
 ## Examples
 
-Check out the [examples directory](https://github.com/vgulerianb/agents-js/tree/main/packages/agents-js/examples) for complete working examples:
+Check out the [examples directory](https://github.com/vgulerianb/agents-js/tree/main/examples) for complete working examples:
 
 - **[basic-agent.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/basic-agent.js)** - Simple agent with tools
 - **[multi-agent-system.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/multi-agent-system.js)** - Coordinator with specialized sub-agents
