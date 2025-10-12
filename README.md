@@ -252,11 +252,11 @@ The playground provides:
 
 Check out the [examples directory](https://github.com/vgulerianb/agents-js/tree/main/examples) for complete working examples:
 
-- **[basic-agent.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/basic-agent.js)** - Simple agent with tools
-- **[multi-agent-system.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/multi-agent-system.js)** - Coordinator with specialized sub-agents
-- **[advanced-features.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/advanced-features.js)** - Lifecycle hooks, sessions, and tool confirmation
-- **[subagents-parallel.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/subagents-parallel.js)** - Complex multi-agent coordination
-- **[subagents-parallel-streaming.js](https://github.com/vgulerianb/agents-js/blob/main/packages/agents-js/examples/subagents-parallel-streaming.js)** - Streaming with multiple agents
+- **[basic-agent.js](https://github.com/vgulerianb/agents-js/blob/main/examples/basic-agent.js)** - Simple agent with tools
+- **[multi-agent-system.js](https://github.com/vgulerianb/agents-js/blob/main/examples/multi-agent-system.js)** - Coordinator with specialized sub-agents
+- **[advanced-features.js](https://github.com/vgulerianb/agents-js/blob/main/examples/advanced-features.js)** - Lifecycle hooks, sessions, and tool confirmation
+- **[subagents-parallel.js](https://github.com/vgulerianb/agents-js/blob/main/examples/subagents-parallel.js)** - Complex multi-agent coordination
+- **[subagents-parallel-streaming.js](https://github.com/vgulerianb/agents-js/blob/main/examples/subagents-parallel-streaming.js)** - Streaming with multiple agents
 
 ### Running Examples
 
